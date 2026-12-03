@@ -16,6 +16,8 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   3. **¿Con qué empieza?**: ve el dibujo y elige su letra inicial. Excluye H, Ñ y X porque no se
      distinguen de oído al inicio de la palabra.
   4. **Pinta la letra**: la pinta con el dedo; se acepta cuando cubre la letra sin salirse mucho.
+     Muestra el **orden del trazo**: un número verde donde empieza cada trazo y flechas punteadas
+     con la dirección. Al empezar se anima trazo por trazo; el botón **"Ver cómo"** lo repite.
   5. **Memorama**: parejas de mayúscula y minúscula.
   6. **En orden**: toca las letras en orden alfabético.
   7. **Sílabas**: escucha "ma" y elige entre ma / me / mi.
@@ -35,6 +37,7 @@ El avance se guarda en el navegador de cada dispositivo (`localStorage`); no hay
 index.html, css/, js/app.js   la app (sin build, sin frameworks)
 data/letras.json              letras, nombres, sílabas, palabra e imagen de cada una
 data/frases.json              frases habladas (felicitaciones, instrucciones)
+data/trazos.json              orden y dirección de los trazos de cada letra (ver abajo)
 audio/*.mp3                   voz pregenerada (≈2.4 MB)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
 sw.js, precache.json          service worker (offline) · manifest.webmanifest, icons/
@@ -82,6 +85,18 @@ repo es público, las grabaciones también lo serán.
 
 Para Piper: `.\.venv\Scripts\python.exe -m piper.download_voices --download-dir tools\voces es_MX-claude-high`.
 
+## Orden de los trazos
+
+`data/trazos.json` tiene, por letra, la lista de trazos en orden. Cada trazo es un path SVG
+(solo `M`, `L`, `Q`, `C` absolutos) en coordenadas relativas a la caja de la letra: `0 0` es la
+esquina superior izquierda y `1 1` la inferior derecha. Reglas que se siguieron (letra script
+de primaria): las líneas verticales van de arriba a abajo y las horizontales de izquierda a
+derecha; los círculos empiezan arriba a la derecha y giran en contra del reloj; en a, d, g y q
+primero va el círculo y luego el palito; los puntos de i, j y las tildes van al final.
+
+Para revisar o ajustar, abre <http://localhost:8791/tools/trazos.html> (con `?grid=1` sale la
+cuadrícula de la caja; con `?solo=ABab` solo esas letras).
+
 ## Probar en local
 
 ```powershell
@@ -119,9 +134,13 @@ En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcc
 
 Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se pueda
 
+Hecho: flechas de orden de trazo en "Pinta la letra".
+
+
 - [ ] ⏫ Escuchar las sílabas marcadas como dudosas en la revisión con Whisper ("be", "do", "nu", "ñe") y regenerar o grabar las que suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
-- [ ] 🔼 Pinta la letra: mostrar el orden y la dirección de los trazos (flechas numeradas)
+- [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
+- [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy solo valida que cubra la letra)
 - [ ] 🔽 Grabar las palabras con la voz de papá/mamá
 - [ ] 🔽 Juego de armar palabras cortas (mamá, papá, oso) con sílabas
 - [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)

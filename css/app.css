@@ -152,7 +152,8 @@ button:disabled { cursor: default; }
 
 .trazo { position: relative; width: min(92vw, 520px, 62vh); aspect-ratio: 1; background: #fff; border-radius: var(--radio); box-shadow: var(--sombra); touch-action: none; }
 .trazo canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-.herramientas { display: flex; gap: 14px; }
+.trazo svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.herramientas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
 .fin { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
 .fin img.trofeo { width: 180px; height: 180px; animation: brinco 1s infinite; }

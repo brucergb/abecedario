@@ -1,3 +1,5 @@
+import { dibujarGlifo, medirGlifo, capaTrazos, animarTrazos } from "./trazos.js";
+
 // Abecedario didáctico — PWA estática sin dependencias.
 // Rutas por hash: #/ perfiles · #/menu · #/abc · #/letra/<id> · #/juego/<tipo>[/<id>] · #/album · #/papas
 
@@ -18,6 +20,7 @@ const JUEGOS = {
 };
 
 let LETRAS = [];
+let TRAZOS = {};
 let POR_ID = {};
 
 // ---------------------------------------------------------------- utilidades
@@ -450,26 +453,28 @@ const RONDAS = {
     const caja = h("div", { class: "trazo" });
     const guia = h("canvas"), pintura = h("canvas");
     caja.append(guia, pintura);
-    let completo = false;
+    let completo = false, verComo = () => {};
     const borrar = () => { if (!completo) pintura.getContext("2d").clearRect(0, 0, pintura.width, pintura.height); };
     ctx.area.append(caja, h("div", { class: "herramientas" },
+      h("button", { class: "boton", onclick: () => verComo() }, img("1F440"), "Ver cómo"),
       h("button", { class: "boton", onclick: borrar }, img("1F9FD"), "Borrar"),
       h("button", { class: "boton", onclick: () => play("n_" + l.id) }, img("1F50A"), l.nombre)));
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.round(caja.clientWidth * dpr);
     for (const cv of [guia, pintura]) { cv.width = W; cv.height = W; }
-    const tam = W * 0.78;
-    const dibujarLetra = (g, color, contorno = 0) => {
-      g.font = `700 ${tam}px Andika`;
-      g.textAlign = "center"; g.textBaseline = "alphabetic";
-      const m = g.measureText(glifo);
-      const y = W / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      g.fillStyle = color; g.fillText(glifo, W / 2, y);
-      if (contorno) { g.lineWidth = contorno; g.lineJoin = "round"; g.strokeStyle = color; g.strokeText(glifo, W / 2, y); }
-    };
+    const dibujarLetra = (g, color, contorno = 0) => dibujarGlifo(g, glifo, W, color, contorno);
     const color = esVocal(l) ? "#e0364a" : "#2364d2";
     dibujarLetra(guia.getContext("2d"), "#ebe5f8");
+    // flechas de orden de trazo (encima de la pintura, sin bloquear el dedo)
+    const flechas = TRAZOS[glifo] ? capaTrazos(TRAZOS[glifo], medirGlifo(guia.getContext("2d"), glifo, W), W) : null;
+    if (flechas) caja.append(flechas);
+    let demo = null;
+    verComo = async () => {
+      if (!flechas || completo || demo) return;
+      demo = animarTrazos(flechas, () => ctx.vivo() && !completo);
+      await demo; demo = null;
+    };
     // máscaras: la letra exacta (para cobertura) y una versión engordada (tolerancia para lo que se sale)
     const mascara = (contorno) => {
       const cv = h("canvas"); cv.width = W; cv.height = W;
@@ -507,6 +512,7 @@ const RONDAS = {
       }
       if (cobertura >= 0.72) {
         completo = true;
+        flechas?.remove();
         g.clearRect(0, 0, W, W);
         dibujarLetra(g, color);
         await play("n_" + l.id);
@@ -517,6 +523,7 @@ const RONDAS = {
     pintura.addEventListener("pointercancel", soltar);
     ctx.repetir(() => play("n_" + l.id));
     await play("n_" + l.id);
+    if (ctx.vivo()) verComo();
   },
 
   // Memorama: parejas mayúscula-minúscula boca abajo.
@@ -653,6 +660,7 @@ function vistaPapas(app) {
 (async function iniciar() {
   LETRAS = await (await fetch("data/letras.json")).json();
   POR_ID = Object.fromEntries(LETRAS.map((l) => [l.id, l]));
+  TRAZOS = await (await fetch("data/trazos.json")).json().catch(() => ({}));
   // perfiles creados antes de que existieran letras nuevas
   perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
   await document.fonts.load("700 1em Andika").catch(() => {});

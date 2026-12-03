@@ -284,6 +284,7 @@
 "css/app.css",
 "data/frases.json",
 "data/letras.json",
+"data/trazos.json",
 "fonts/andika-400.woff2",
 "fonts/andika-700.woff2",
 "icons/icon-192.png",
@@ -321,6 +322,7 @@
 "img/1F438.svg",
 "img/1F43B.svg",
 "img/1F43C.svg",
+"img/1F440.svg",
 "img/1F442.svg",
 "img/1F44D.svg",
 "img/1F45E.svg",
@@ -365,5 +367,6 @@
 "img/2B50.svg",
 "index.html",
 "js/app.js",
+"js/trazos.js",
 "manifest.webmanifest"
 ]
