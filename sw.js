@@ -1,6 +1,6 @@
 // Service worker: guarda toda la app para usarla sin internet.
 // VERSION y precache.json los actualiza tools/precache.py (correrlo después de cada cambio).
-const VERSION = "b5ad3acc74";
+const VERSION = "7b81635a9b";
 const CACHE = "abecedario-" + VERSION;
 
 self.addEventListener("install", (e) => {

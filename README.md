@@ -74,6 +74,16 @@ ningún servicio para hablar.
   Cómo detectarlas: las deletreadas duran ~0.7 s y las normales ~0.5 s (`ffprobe` sobre
   `audio/sil_*.mp3`); para saber si la vocal es e o i se mide el primer formante (F1 ≈ 450 Hz es
   /e/, ≈ 300 Hz es /i/). El "sonido" de cada letra se arma uniendo las sílabas sueltas con pausas.
+  Otros arreglos elegidos de oído: Q se nombra "cú" ("cu" sonaba "si yu", como en inglés); "po"
+  → "poh"; "yo"/"yu" sin acento ("yó" se deletreaba "i, o"); "yi" → "yiy"; "we"/"wi" → "gwe"/"gwi"
+  ("güé" sonaba "gue" y "hué"/"uí" sonaba "ue"/"ui"). Para probar variantes conviene armar una
+  página con botones y escucharlas en el teléfono: Whisper no distingue bien sílabas sueltas.
+  Ojo: Dalia no siempre devuelve exactamente el mismo audio; si una quedó bien, no la regeneres
+  con `--force` sin volver a escucharla. La X no tiene sílabas a propósito (al inicio suena
+  distinto en cada palabra: xilófono, Xochimilco).
+- La app reproduce con **Web Audio** (cada MP3 se decodifica una vez y queda en memoria), no con
+  `<audio>`: en el Infinix (MediaTek con DTS) el `<audio>` distorsionaba a ratos y daba un clic al
+  repetir un sonido. Si el navegador no tiene Web Audio, usa `<audio>`.
 - Piper queda como alternativa 100% local: `--motor piper` (hay que bajar la voz; ver abajo).
 
 ### Regenerar o cambiar audios (PowerShell, desde `C:\Repo\abecedario`)
@@ -189,10 +199,10 @@ Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se 
 Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/ño, "be" que
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
-juego "Arma la palabra".
+juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi.
 
 
-- [ ] ⏫ Escuchar en el teléfono las sílabas corregidas con "h" (be, bi, do, no, nu, pu, ye, ñe, ño) y el nombre de la B y la C; grabar con voz propia las que aún suenen raro
+- [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)

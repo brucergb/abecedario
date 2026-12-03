@@ -56,19 +56,46 @@ const claseLetra = (l) => (esVocal(l) ? "v" : "c");
 const spanLetra = (l, caso) => h("span", { class: claseLetra(l) }, caso === "may" ? l.may : l.min);
 
 // ---------------------------------------------------------------- audio
-const audio = new Audio();
-audio.preload = "auto";
-let pendiente = null;
+// Se usa Web Audio (los MP3 se decodifican una vez y se reproducen desde memoria): con <audio>
+// algunos teléfonos (Infinix/MediaTek) distorsionaban a ratos y daban un clic al repetir un sonido.
+// Si el navegador no tiene Web Audio, se usa <audio>.
+const Ctx = window.AudioContext || window.webkitAudioContext;
+const actx = Ctx ? new Ctx() : null;
+const audio = actx ? null : new Audio();
+const buffers = new Map();
+const cargar = (clave) => {
+  if (!buffers.has(clave)) {
+    const p = fetch(`audio/${clave}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+      .then((b) => new Promise((ok, mal) => actx.decodeAudioData(b, ok, mal)));
+    p.catch(() => buffers.delete(clave));
+    buffers.set(clave, p);
+  }
+  return buffers.get(clave);
+};
+let pendiente = null, fuente = null;
 function play(clave) {
-  if (pendiente) { pendiente(false); pendiente = null; }
-  audio.muted = false;
+  callar();
   return new Promise((res) => {
     pendiente = res;
-    const fin = (ok) => { if (pendiente === res) { pendiente = null; res(ok); } };
-    audio.onended = () => fin(true);
-    audio.onerror = () => fin(false);
-    audio.src = `audio/${clave}.mp3`;
-    audio.play().catch(() => fin(false));
+    const fin = (ok) => { if (pendiente === res) { pendiente = null; fuente = null; res(ok); } };
+    if (!actx) {
+      audio.onended = () => fin(true);
+      audio.onerror = () => fin(false);
+      audio.src = `audio/${clave}.mp3`;
+      audio.play().catch(() => fin(false));
+      return;
+    }
+    // sin un toque previo el navegador no deja sonar: se da por fallido (como hacía <audio>)
+    const listo = actx.state === "running" ? null
+      : Promise.race([actx.resume().catch(() => {}), sleep(300)]);
+    Promise.all([cargar(clave), listo]).then(([buf]) => {
+      if (pendiente !== res) return; // ya se pidió otro sonido
+      if (actx.state !== "running") return fin(false);
+      const s = actx.createBufferSource();
+      s.buffer = buf; s.connect(actx.destination);
+      s.onended = () => fin(true);
+      fuente = s; s.start();
+    }, () => fin(false));
   });
 }
 // "be de ballena" + el sonido de la ballena (si hay y está activado en la zona de papás)
@@ -77,13 +104,19 @@ async function playSeq(claves, pausa = 120) {
   for (const c of claves) { if (!(await play(c))) return false; await sleep(pausa); }
   return true;
 }
-// iOS/Android solo dejan reproducir audio después de un toque: el primero "desbloquea" el reproductor.
+// iOS/Android solo dejan reproducir audio después de un toque: cada toque "despierta" el audio
+// (el sistema lo suspende al mandar la app a segundo plano).
 document.addEventListener("pointerdown", () => {
+  if (actx) { if (actx.state !== "running") actx.resume().catch(() => {}); return; }
   if (pendiente || !audio.paused) return;
   audio.muted = true; audio.src = "audio/bien1.mp3";
-  audio.play().then(() => { if (audio.muted) audio.pause(); }).catch(() => {});
-}, { once: true, capture: true });
-function callar() { audio.pause(); if (pendiente) { pendiente(false); pendiente = null; } }
+  audio.play().then(() => { if (audio.muted) { audio.pause(); audio.muted = false; } }).catch(() => {});
+}, { capture: true });
+function callar() {
+  if (fuente) { fuente.onended = null; try { fuente.stop(); } catch {} fuente = null; }
+  if (audio) { audio.pause(); audio.muted = false; }
+  if (pendiente) { const p = pendiente; pendiente = null; p(false); }
+}
 const bien = () => play(azar(["bien1", "bien2", "bien3", "bien4", "bien5"]));
 const mal = () => play(azar(["mal1", "mal2"]));
 
