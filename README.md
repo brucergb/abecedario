@@ -1,0 +1,127 @@
+# Abecedario
+
+Abecedario didáctico para niños de ~4 a 6 años (hecho para Said, 5 años). Es una PWA estática sin
+dependencias: funciona en el teléfono y en la computadora con pantalla táctil o mouse, se puede
+instalar como app y, después de la primera visita, funciona **sin internet**.
+
+## Qué tiene
+
+- **Abecedario**: las 27 letras (A–Z + Ñ) con mayúscula y minúscula. Cada letra tiene su **nombre**
+  en español de México ("be grande", "ve chica", "doble u", "i griega"), su **sonido** (sílabas
+  ma-me-mi-mo-mu) y una **palabra con dibujo** (eme de manzana). Las vocales van en rojo y las
+  consonantes en azul, como en la escuela.
+- **7 juegos**, todos con instrucciones habladas (no hace falta saber leer):
+  1. **¿Dónde está?**: escucha el nombre y toca la letra.
+  2. **Mayúscula y minúscula**: une cada pareja (A con a).
+  3. **¿Con qué empieza?**: ve el dibujo y elige su letra inicial. Excluye H, Ñ y X porque no se
+     distinguen de oído al inicio de la palabra.
+  4. **Pinta la letra**: la pinta con el dedo; se acepta cuando cubre la letra sin salirse mucho.
+  5. **Memorama**: parejas de mayúscula y minúscula.
+  6. **En orden**: toca las letras en orden alfabético.
+  7. **Sílabas**: escucha "ma" y elige entre ma / me / mi.
+- **Recompensas**: una estrella por ronda y un sticker nuevo cada 10 estrellas (álbum con el trofeo).
+- **Perfiles** por niño, con su avatar, estrellas y avance. Los juegos preguntan más las letras en
+  las que se equivoca.
+- **Zona de papás**: en el menú, **mantén presionado el engrane ~1.5 s**. Ahí se elige qué letras
+  practica (botones rápidos: Vocales, Vocales + M P L S, A–M, Todas), si se muestran mayúsculas,
+  minúsculas o ambas, y se ve el avance por letra (verde la domina, amarillo va bien, rojo le
+  cuesta). También se edita, reinicia o elimina el perfil.
+
+El avance se guarda en el navegador de cada dispositivo (`localStorage`); no hay servidor ni cuentas.
+
+## Estructura
+
+```
+index.html, css/, js/app.js   la app (sin build, sin frameworks)
+data/letras.json              letras, nombres, sílabas, palabra e imagen de cada una
+data/frases.json              frases habladas (felicitaciones, instrucciones)
+audio/*.mp3                   voz pregenerada (≈2.4 MB)
+img/*.svg                     dibujos OpenMoji · fonts/  Andika
+sw.js, precache.json          service worker (offline) · manifest.webmanifest, icons/
+tools/                        scripts para regenerar audio, íconos y la lista offline
+```
+
+## Voz
+
+Los audios se generan **una vez** y quedan como MP3 en el repo, así que la app no depende de
+ningún servicio para hablar.
+
+- **Por defecto: Microsoft Dalia (es-MX)** vía [`edge-tts`](https://github.com/rany2/edge-tts). Solo
+  necesita internet al generar los audios. Se eligió comparando con Whisper
+  (large-v3): Piper (`es_MX-claude-high` y `es_MX-ald-medium`) se come la primera consonante de
+  las palabras sueltas ("pa"→"la", "perro"→"rero") y Kokoro no tiene acento mexicano.
+- Las sílabas se mandan al TTS con acento ("bá", "cú"); sin él, la voz a veces las deletrea
+  ("cu" → "ce u"). El "sonido" de cada letra se arma uniendo las sílabas sueltas con pausas.
+- Piper queda como alternativa 100% local: `--motor piper` (hay que bajar la voz; ver abajo).
+
+### Regenerar o cambiar audios (PowerShell, desde `C:\Repo\abecedario`)
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install edge-tts piper-tts playwright
+.\.venv\Scripts\python.exe tools\generar_audios.py            # genera solo los que faltan
+.\.venv\Scripts\python.exe tools\generar_audios.py --force    # regenera todos
+.\.venv\Scripts\python.exe tools\generar_audios.py --solo p_m d_m e_m   # solo algunos
+.\.venv\Scripts\python.exe tools\generar_audios.py --listar   # ver todas las claves y textos
+.\.venv\Scripts\python.exe tools\precache.py                  # SIEMPRE al final (ver "Publicar")
+```
+
+Claves: `n_<letra>` nombre · `s_<letra>` sonido · `p_` palabra · `d_` "eme de manzana" ·
+`q_` "¿Dónde está la…?" · `e_` "¿Con qué letra empieza…?" · `sil_<sílaba>` · frases por nombre.
+La Ñ usa el id `nn` (sílabas `sil_nya`, `sil_nye`, …).
+
+Para **cambiar una palabra** (p. ej. M de "mono" en lugar de "manzana"): edita `data/letras.json`
+(`palabra` e `img` con el código del emoji de [OpenMoji](https://openmoji.org/)), baja el SVG a
+`img/` y regenera `p_m d_m e_m`.
+
+### Grabar tu voz (o la de su mamá)
+
+Copia un MP3 a `audio/grabaciones/<clave>.mp3` (p. ej. `audio/grabaciones/d_m.mp3` diciendo "eme de
+manzana") y corre `generar_audios.py`: las grabaciones tienen prioridad sobre el TTS. Ojo: si el
+repo es público, las grabaciones también lo serán.
+
+Para Piper: `.\.venv\Scripts\python.exe -m piper.download_voices --download-dir tools\voces es_MX-claude-high`.
+
+## Probar en local
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 8791 --bind 127.0.0.1
+```
+
+Abrir <http://localhost:8791>. Los puertos 8080, 8765 y 8766 ya los usan otras cosas en esta PC.
+
+## Publicar en GitHub Pages
+
+1. Después de cualquier cambio corre `tools\precache.py`: actualiza `precache.json` y la versión
+   en `sw.js`, para que los teléfonos descarguen lo nuevo. Si no lo corres, se quedan con la
+   versión vieja guardada.
+2. Commit y push a `main`.
+3. Una sola vez: en el repo, Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
+   O por CLI: `gh api repos/brucergb/abecedario/pages -X POST -f "source[branch]=main" -f "source[path]=/"`.
+4. Queda en `https://brucergb.github.io/abecedario/`.
+
+### Instalar en el teléfono (Infinix, Chrome)
+
+1. Abre la URL en Chrome y espera unos segundos a que se descargue todo (~3.3 MB).
+2. Menú ⋮ → **Agregar a la pantalla principal** → **Instalar**.
+3. Ábrela una vez con internet; después funciona sin conexión (también en la iglesia).
+
+En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcciones.
+
+## Créditos y licencias
+
+- Dibujos: [OpenMoji](https://openmoji.org/), CC BY-SA 4.0.
+- Fuente: [Andika](https://software.sil.org/andika/) de SIL, OFL 1.1: diseñada para quienes
+  aprenden a leer (la "a" y la "g" de un solo trazo).
+- Voz: Microsoft Azure Neural TTS (Dalia, es-MX) generada con edge-tts.
+
+## Pendientes
+
+Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se pueda
+
+- [ ] ⏫ Escuchar las sílabas marcadas como dudosas en la revisión con Whisper ("be", "do", "nu", "ñe") y regenerar o grabar las que suenen raro
+- [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
+- [ ] 🔼 Pinta la letra: mostrar el orden y la dirección de los trazos (flechas numeradas)
+- [ ] 🔽 Grabar las palabras con la voz de papá/mamá
+- [ ] 🔽 Juego de armar palabras cortas (mamá, papá, oso) con sílabas
+- [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)
