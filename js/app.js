@@ -17,10 +17,12 @@ const JUEGOS = {
   memo:    { nombre: "Memorama",           icono: "1F0CF", rondas: 1 },
   orden:   { nombre: "En orden",           icono: "1F522", rondas: 4 },
   silabas: { nombre: "Sílabas",            icono: "1F5E3", rondas: 8 },
+  armar:   { nombre: "Arma la palabra",    icono: "1F9F1", rondas: 6 },
 };
 
 let LETRAS = [];
 let TRAZOS = {};
+let PALABRAS = []; // juego "Arma la palabra" (data/palabras.json)
 let SONIDOS = {}; // efectos de sonido por letra (data/sonidos.json → audio/fx_<id>.mp3)
 let POR_ID = {};
 
@@ -638,6 +640,78 @@ const RONDAS = {
   },
 };
 
+// ---------------------------------------------------------------- arma la palabra
+// Audio de una sílaba: las vocales solas usan el nombre de la vocal ("o" de oso).
+const audioSilaba = (s) => { const k = slug(s); return "aeiou".includes(k) ? "n_" + k : "sil_" + k; };
+const SEGUIDAS_PARA_SUBIR = 5; // palabras armadas sin error para pasar a 3 sílabas
+let ultimaPalabra = null;
+
+function elegirPalabra(p) {
+  const nivel = p.armar.nivel;
+  // en nivel 3, la mitad de las veces sale una de 3 sílabas
+  const largo = nivel >= 3 && Math.random() < 0.5 ? 3 : 2;
+  const candidatas = PALABRAS.filter((w) => w.silabas.length === largo);
+  // solo palabras con letras que el niño tiene activas; si no alcanzan, las que menos letras nuevas tengan
+  const act = new Set(p.activas);
+  const nuevas = (w) => new Set([...slug(w.palabra)].filter((c) => !act.has(c))).size;
+  let pool = candidatas.filter((w) => nuevas(w) === 0);
+  if (pool.length < 4) pool = [...candidatas].sort((a, b) => nuevas(a) - nuevas(b)).slice(0, 6);
+  const w = azar(pool.filter((x) => x !== ultimaPalabra).length ? pool.filter((x) => x !== ultimaPalabra) : pool);
+  ultimaPalabra = w;
+  // sílabas de relleno: de otras palabras del mismo grupo, distintas a las de la palabra
+  const usadas = new Set(w.silabas.map(slug));
+  const otras = [...new Set([...pool, ...candidatas].flatMap((x) => x.silabas.map(slug)))].filter((s) => !usadas.has(s) && s.length > 1);
+  return { w, relleno: barajar(otras).slice(0, 2) };
+}
+
+RONDAS.armar = async function (ctx) {
+  const p = perfil();
+  p.armar ||= { nivel: 2, seguidas: 0 };
+  const { w, relleno } = elegirPalabra(p);
+  const may = p.modo === "may";
+  const txt = (s) => (may ? s.toUpperCase() : s);
+  const color = (s) => (/^[aeiouáéíóú]/.test(s) ? "v" : "c");
+  const decir = () => play("w_" + slug(w.palabra));
+  const casillas = h("div", { class: "casillas" }, w.silabas.map(() => h("span", { class: "casilla" })));
+  let sig = 0, errores = 0, listo = false;
+  const fichas = barajar([...w.silabas, ...relleno]).map((s) => {
+    const b = h("button", { class: "opcion sil ficha-sil", onclick: async () => {
+      if (listo || b.classList.contains("usada")) return;
+      if (slug(s) !== slug(w.silabas[sig])) {
+        errores++;
+        if (errores >= 2) pista();
+        return ctx.error(b);
+      }
+      b.classList.add("usada");
+      fichas.forEach((f) => f.classList.remove("pista"));
+      const casilla = casillas.children[sig];
+      casilla.replaceChildren(h("span", { class: color(w.silabas[sig]) }, txt(w.silabas[sig])));
+      casilla.classList.add("llena");
+      sig++;
+      if (sig < w.silabas.length) return play(audioSilaba(s));
+      listo = true;
+      p.armar.seguidas = errores ? 0 : p.armar.seguidas + 1;
+      if (p.armar.seguidas >= SEGUIDAS_PARA_SUBIR && p.armar.nivel < 3) p.armar.nivel = 3;
+      guardar();
+      await play(audioSilaba(s));
+      await sleep(250);
+      if (!ctx.vivo()) return;
+      await decir();
+      if (ctx.vivo()) ctx.acierto(casillas, null);
+    } }, h("span", { class: color(s) }, txt(s)));
+    b.dataset.silaba = slug(s);
+    return b;
+  });
+  // después de 2 errores brilla la sílaba que sigue
+  const pista = () => fichas.find((f) => !f.classList.contains("usada") && f.dataset.silaba === slug(w.silabas[sig]))?.classList.add("pista");
+  ctx.area.append(
+    h("button", { class: "tarjeta-dibujo", onclick: decir }, img(w.img)),
+    casillas,
+    h("div", { class: "opciones" }, fichas));
+  ctx.repetir(decir);
+  await decir();
+};
+
 // ---------------------------------------------------------------- papás
 function vistaPapas(app) {
   const p = perfil();
@@ -697,6 +771,7 @@ function vistaPapas(app) {
   POR_ID = Object.fromEntries(LETRAS.map((l) => [l.id, l]));
   TRAZOS = await (await fetch("data/trazos.json")).json().catch(() => ({}));
   SONIDOS = await (await fetch("data/sonidos.json")).json().catch(() => ({}));
+  PALABRAS = await (await fetch("data/palabras.json")).json().catch(() => []);
   // perfiles creados antes de que existieran letras nuevas
   perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
   await document.fonts.load("700 1em Andika").catch(() => {});

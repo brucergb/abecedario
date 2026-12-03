@@ -70,6 +70,9 @@ def clips() ->tuple[dict[str, str], dict[str, list[str]]]:
         out[f"q_{i}"] = f"¿Dónde está la {nombre}?"
         if l.get("inicio", True):
             out[f"e_{i}"] = f"¿Con qué letra empieza {palabra}?"
+    # juego "Arma la palabra": la palabra completa (las sílabas ya existen)
+    for pal in json.loads((RAIZ / "data/palabras.json").read_text(encoding="utf-8")):
+        out[f"w_{slug(pal['palabra'])}"] = pal.get("tts", pal["palabra"])  # "¡Cama!": sin signos se oye "gama"
     out.update(frases)
     return out, unidos
 

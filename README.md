@@ -13,7 +13,7 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   "ve chica") para que no se confundan con mayúscula y minúscula.
 - **Efectos de sonido**: al tocar el dibujo (o "Palabra") dice "be de ballena" y luego suena la
   ballena; la vaca muge, el dado rueda, el taxi pita… Se apagan en la zona de papás.
-- **7 juegos**, todos con instrucciones habladas (no hace falta saber leer):
+- **8 juegos**, todos con instrucciones habladas (no hace falta saber leer):
   1. **¿Dónde está?**: escucha el nombre y toca la letra.
   2. **Mayúscula y minúscula**: une cada pareja (A con a).
   3. **¿Con qué empieza?**: ve el dibujo y elige su letra inicial. Excluye H, Ñ y X porque no se
@@ -26,6 +26,11 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   5. **Memorama**: parejas de mayúscula y minúscula.
   6. **En orden**: toca las letras en orden alfabético.
   7. **Sílabas**: escucha "ma" y elige entre ma / me / mi.
+  8. **Arma la palabra**: ve el dibujo, escucha "gato" y toca las sílabas en orden (ga + to); hay
+     2 sílabas de más para despistar. Si se equivoca 2 veces, brilla la sílaba que sigue. Empieza
+     con palabras de 2 sílabas (mamá, casa, luna…); después de **5 seguidas sin error** también
+     salen de 3 (zapato, pelota, conejo…). Solo usa palabras con las letras activas en la zona de
+     papás (si no alcanzan, las que tengan menos letras nuevas).
 - **Recompensas**: una estrella por ronda y un sticker nuevo cada 10 estrellas (álbum con el trofeo).
 - **Perfiles** por niño, con su avatar, estrellas y avance. Los juegos preguntan más las letras en
   las que se equivoca.
@@ -45,6 +50,7 @@ data/letras.json              letras, nombres, sílabas, palabra e imagen de cad
 data/frases.json              frases habladas (felicitaciones, instrucciones)
 data/trazos.json              orden y dirección de los trazos de cada letra (ver abajo)
 data/sonidos.json             de dónde salió cada efecto de sonido (audio/fx_<letra>.mp3)
+data/palabras.json            palabras del juego "Arma la palabra" (sílabas e imagen)
 audio/*.mp3                   voz pregenerada (≈2.4 MB)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
 sw.js, precache.json          service worker (offline) · manifest.webmanifest, icons/
@@ -82,7 +88,12 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe tools\precache.py                  # SIEMPRE al final (ver "Publicar")
 ```
 
-Claves: `n_<letra>` nombre · `s_<letra>` sonido · `p_` palabra · `d_` "eme de manzana" ·
+Para **agregar una palabra** a "Arma la palabra": agrégala a `data/palabras.json` (con sus
+sílabas y el código OpenMoji del dibujo, y baja el SVG a `img/`) y corre `generar_audios.py`: crea
+`w_<palabra>.mp3`. Si la voz la dice mal, pon en `"tts"` cómo debe leerla (p. ej. "cama" se oía
+"gama"; con `"tts": "¡Cama!"` se oye bien). Las sílabas usan los audios `sil_` que ya existen.
+
+Claves: `w_<palabra>` palabra del juego de armar · `n_<letra>` nombre · `s_<letra>` sonido · `p_` palabra · `d_` "eme de manzana" ·
 `q_` "¿Dónde está la…?" · `e_` "¿Con qué letra empieza…?" · `sil_<sílaba>` · frases por nombre.
 La Ñ usa el id `nn` (sílabas `sil_nya`, `sil_nye`, …).
 
@@ -116,7 +127,11 @@ cada uno quedan en `data/sonidos.json`. Para cambiarlos (PowerShell, desde `C:\R
 3. `tools\precache.py`.
 
 Las búsquedas (en inglés) están en `BUSQUEDAS` dentro de `tools/sonidos.py`. Cada efecto se recorta
-a la ventana de ~2.5 s con más energía, con fundido y volumen igualado a la voz. Koala usa
+a la ventana de ~2.5 s con más energía, con fundido, y se **nivela**: todos quedan con la misma
+sonoridad momentánea máxima (−17 LUFS, `NIVEL` en el script; la voz anda en −15), con un limitador
+para que no saturen. Se usa la sonoridad momentánea (ventanas de 400 ms) porque la integrada no
+funciona con sonidos cortos como un ladrido. Para volver a nivelar los ya elegidos:
+`.\.venv\Scripts\python.exe tools\sonidos.py nivelar` (necesita los originales en `muestras\sonidos\`). Koala usa
 ronquidos (no hay grabaciones libres de koalas) y jirafa un "boing" (casi no hacen ruido).
 El elefante se eligió aparte (Commons): en Freesound no había uno CC0 que no sonara áspero.
 Si algún día se usa uno CC BY, hay que poner el crédito al autor en el README y en la zona de papás.
@@ -173,13 +188,13 @@ Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se 
 
 Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/ño, "be" que
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
-trazo, aviso del engrane); efectos de sonido de las 27 palabras.
+trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
+juego "Arma la palabra".
 
 
 - [ ] ⏫ Escuchar en el teléfono las sílabas corregidas con "h" (be, bi, do, no, nu, pu, ye, ñe, ño) y el nombre de la B y la C; grabar con voz propia las que aún suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
-- [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy solo valida que cubra la letra)
+- [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)
 - [ ] 🔽 Grabar las palabras con la voz de papá/mamá
-- [ ] 🔽 Juego de armar palabras cortas (mamá, papá, oso) con sílabas
 - [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)

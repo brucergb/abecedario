@@ -88,8 +88,21 @@ def decodificar(ruta: Path, sr: int = 24000) -> np.ndarray:
     return np.frombuffer(b, np.int16).astype(np.float32) / 32768
 
 
+NIVEL = -17.0  # sonoridad momentánea máxima (LUFS) de cada efecto; la voz anda en ~-15, un poco más fuerte
+
+
+def sonoridad_max(ruta: Path) -> float:
+    """Sonoridad momentánea máxima (ventana de 400 ms, EBU R128). A diferencia de la integrada,
+    sirve también para sonidos muy cortos (un ladrido, un pop)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-v", "verbose", "-i", str(ruta), "-af", "apad=pad_dur=0.5,ebur128",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    ms = [float(m) for m in re.findall(r"M:\s*(-?[\d.]+)", r.stderr)]
+    return max(ms) if ms else -70.0
+
+
 def recortar(origen: Path, destino: Path, sr: int = 24000) -> float:
-    """Toma la ventana de hasta MAX_SEG s con más energía, con fundido, y normaliza el volumen."""
+    """Toma la ventana de hasta MAX_SEG s con más energía, con fundido, y la deja al mismo volumen
+    que las demás (NIVEL), con un limitador para que no sature."""
     x = decodificar(origen, sr)
     hop = sr // 50
     rms = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, "same"))[::hop]
@@ -104,10 +117,21 @@ def recortar(origen: Path, destino: Path, sr: int = 24000) -> float:
     filtro = (f"atrim=start={t0}:duration={dur},asetpts=PTS-STARTPTS,"
               "silenceremove=start_periods=1:start_threshold=-45dB,"
               "areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-              f"afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.35)}:d=0.35,"
-              "loudnorm=I=-18:TP=-2")
+              f"afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.35)}:d=0.35")
+    tmp = destino.with_suffix(".tmp.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(origen), "-af", filtro,
-                    "-ac", "1", "-ar", "24000", "-b:a", "64k", str(destino)], check=True)
+                    "-ac", "1", "-ar", str(sr), str(tmp)], check=True)
+    ganancia = NIVEL - sonoridad_max(tmp)
+    # los golpes secos (dados, mordidas) pierden volumen en el limitador: se reintenta con más ganancia
+    for _ in range(3):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af",
+                        f"volume={ganancia:.2f}dB,alimiter=limit=0.8:level=false",
+                        "-ac", "1", "-ar", str(sr), "-b:a", "64k", str(destino)], check=True)
+        falta = NIVEL - sonoridad_max(destino)
+        if falta < 0.7:
+            break
+        ganancia += falta
+    tmp.unlink()
     return dur
 
 
@@ -159,9 +183,24 @@ def cmd_elegir(texto: str) -> None:
     ruta.write_text(json.dumps(dict(sorted(creditos.items())), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def cmd_nivelar() -> None:
+    """Vuelve a recortar y nivelar los efectos elegidos (data/sonidos.json) desde sus originales."""
+    indice = json.loads((MUESTRAS / "candidatos.json").read_text(encoding="utf-8"))
+    elegidos = json.loads((RAIZ / "data/sonidos.json").read_text(encoding="utf-8"))
+    por_url = {c["url"]: c for v in indice.values() for c in v["candidatos"] if c.get("url")}
+    for lid, cred in elegidos.items():
+        c = por_url[cred["url"]]
+        orig = next(MUESTRAS.glob("orig_" + c["archivo"].rsplit(".", 1)[0] + ".*"))
+        destino = RAIZ / f"audio/fx_{lid}.mp3"
+        recortar(orig, destino)
+        print(f"fx_{lid}: {sonoridad_max(destino):6.1f} LUFS  ({cred['titulo'][:40]})")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "buscar":
         cmd_buscar(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "nivelar":
+        cmd_nivelar()
     elif len(sys.argv) > 2 and sys.argv[1] == "elegir":
         cmd_elegir(" ".join(sys.argv[2:]))
     else:

@@ -194,3 +194,16 @@ button:disabled { cursor: default; }
   border-radius: 16px; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); animation: aparecer .2s; }
 .ico { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .ico img { pointer-events: none; }
+
+/* Arma la palabra */
+.casillas { display: flex; gap: 10px; justify-content: center; }
+.casilla { min-width: clamp(90px, 24vw, 150px); height: clamp(80px, 20vw, 120px); border: 4px dashed #c9bdf2; border-radius: 18px;
+  display: grid; place-items: center; font-size: clamp(2.6rem, 11vw, 4.4rem); font-weight: 700; background: #fff; }
+.casilla.llena { border-style: solid; border-color: var(--morado); animation: brinco .35s; }
+.casillas.ok .casilla { background: #d5f5dc; border-color: #2ba84a; }
+.ficha-sil { font-size: clamp(2.4rem, 10vw, 4rem); width: clamp(100px, 26vw, 160px); padding: 12px 8px 18px; }
+.ficha-sil.usada { visibility: hidden; }
+.ficha-sil.pista { animation: pista 1s infinite; outline: 5px solid #ffc83d; }
+@keyframes pista { 50% { transform: scale(1.1); } }
+.juego:has(.casillas) { gap: 16px; }
+.juego:has(.casillas) .tarjeta-dibujo img { width: clamp(110px, 32vw, 170px); height: clamp(110px, 32vw, 170px); }
