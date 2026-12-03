@@ -181,11 +181,9 @@ async function render() {
 
 // ---------------------------------------------------------------- vistas
 function titulo() {
-  return h("h1", { class: "titulo" },
-    h("span", { class: "v" }, "A"), h("span", { class: "c" }, "b"), h("span", { class: "c" }, "c"), " ",
-    h("span", { class: "v" }, "a"), h("span", { class: "c" }, "b"), h("span", { class: "c" }, "e"),
-    h("span", { class: "c" }, "c"), h("span", { class: "v" }, "e"), h("span", { class: "c" }, "d"),
-    h("span", { class: "v" }, "a"), h("span", { class: "c" }, "r"), h("span", { class: "v" }, "i"), h("span", { class: "v" }, "o"));
+  // cada letra con su color de vocal/consonante, calculado para no equivocarse
+  return h("h1", { class: "titulo" }, [..."Abc abecedario"].map((ch) =>
+    ch === " " ? " " : h("span", { class: /[aeiou]/i.test(ch) ? "v" : "c" }, ch)));
 }
 
 function vistaPerfiles(app) {
