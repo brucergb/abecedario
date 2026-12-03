@@ -142,19 +142,29 @@ function barra({ volver = "menu", centro = null, derecha = null } = {}) {
     derecha,
     p && h("div", { class: "contador", id: "contador" }, img("2B50"), h("span", {}, p.estrellas)));
 }
-function mantener(el, ms, fn) {
-  let t;
+function mantener(el, ms, fn, pista) {
+  let t, t0 = 0;
   const fin = () => { clearTimeout(t); el.classList.remove("cargando"); };
-  el.addEventListener("pointerdown", () => { el.classList.add("cargando"); t = setTimeout(() => { fin(); fn(); }, ms); });
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); t0 = Date.now(); el.classList.add("cargando"); t = setTimeout(() => { t0 = 0; fin(); fn(); }, ms); });
+  // toque corto: avisa que hay que mantenerlo presionado
+  el.addEventListener("pointerup", () => { if (pista && t0 && Date.now() - t0 < ms) globo(el, pista); t0 = 0; });
   ["pointerup", "pointerleave", "pointercancel"].forEach((e) => el.addEventListener(e, fin));
   el.addEventListener("contextmenu", (e) => e.preventDefault());
   return el;
 }
 
+function globo(el, texto) {
+  document.querySelector(".globo")?.remove();
+  const r = el.getBoundingClientRect();
+  const g = h("div", { class: "globo", style: `top:${r.bottom + 8}px; right:${Math.max(8, innerWidth - r.right)}px` }, texto);
+  document.body.append(g);
+  setTimeout(() => g.remove(), 3000);
+}
+
 async function render() {
   gen++;
   callar();
-  document.querySelectorAll(".popup,.confeti,.estrella-vuela").forEach((e) => e.remove());
+  document.querySelectorAll(".popup,.confeti,.estrella-vuela,.globo").forEach((e) => e.remove());
   const [ruta = "", arg, arg2] = location.hash.replace(/^#\/?/, "").split("/");
   const app = $("#app");
   app.replaceChildren();
@@ -207,7 +217,7 @@ function formPerfil(app, devolver = false, editar = null) {
 function vistaMenu(app) {
   const p = perfil();
   const ajustes = mantener(h("button", { class: "ico", "aria-label": "Papás (mantener presionado)", title: "Papás: mantén presionado" }, img("2699")),
-    1500, () => ir("papas"));
+    1500, () => ir("papas"), "Papás: mantén presionado el engrane");
   app.append(
     h("header", { class: "barra" },
       h("button", { class: "ico", "aria-label": "Cambiar de perfil", onclick: () => ir("") }, img(p.avatar)),
@@ -363,7 +373,7 @@ async function vistaJuego(app, tipo, param) {
       h("div", { class: "contador" }, img("2B50"), "+" + estrellasPartida),
       h("div", { class: "acciones" },
         h("button", { class: "boton prim", onclick: render }, img("1F504"), "Otra vez"),
-        h("button", { class: "boton", onclick: () => ir(param ? "letra/" + param : "menu") }, img(param ? "2B05" : "1F3E0"), "Salir"))));
+        h("button", { class: "boton", onclick: () => ir(param ? "abc" : "menu") }, img(param ? "1F524" : "1F3E0"), "Salir"))));
     repetir = null;
     confeti();
     await play("fin");
@@ -483,9 +493,25 @@ const RONDAS = {
       return g.getImageData(0, 0, W, W).data;
     };
     const exacta = mascara(0), ancha = mascara(W * 0.09);
+    // cada trazo de la guía debe estar pintado (no basta con cubrir casi toda la letra)
+    const muestras = flechas ? [...flechas.querySelectorAll(".trazo-linea")].map((p) => {
+      const L = parseFloat(p.dataset.largo), n = Math.max(1, Math.round(L / (W * 0.04)));
+      return Array.from({ length: n + 1 }, (_, k) => p.getPointAtLength(L * k / n));
+    }) : [];
+    const trazosHechos = (d) => {
+      const r = Math.round(W * 0.05);
+      const pintado = (x, y) => {
+        for (let dy = -r; dy <= r; dy += 4) for (let dx = -r; dx <= r; dx += 4) {
+          const px = Math.round(x + dx), py = Math.round(y + dy);
+          if (px >= 0 && py >= 0 && px < W && py < W && d[(py * W + px) * 4 + 3] > 0) return true;
+        }
+        return false;
+      };
+      return muestras.every((pts) => pts.filter((q) => pintado(q.x, q.y)).length >= pts.length * 0.75);
+    };
 
     const g = pintura.getContext("2d", { willReadFrequently: true });
-    g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = W * 0.1; g.strokeStyle = color;
+    g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = W * 0.065; g.strokeStyle = color;
     let previo = null, avisoFuera = 0;
     const punto = (e) => { const r = pintura.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * W / r.height]; };
     pintura.addEventListener("pointerdown", (e) => { if (completo) return; pintura.setPointerCapture(e.pointerId); previo = punto(e); g.beginPath(); g.arc(...previo, g.lineWidth / 2, 0, 7); g.fillStyle = color; g.fill(); });
@@ -510,7 +536,7 @@ const RONDAS = {
         if (Date.now() - avisoFuera > 5000) { avisoFuera = Date.now(); play("trazo_fuera"); }
         return;
       }
-      if (cobertura >= 0.72) {
+      if (cobertura >= 0.6 && trazosHechos(d)) {
         completo = true;
         flechas?.remove();
         g.clearRect(0, 0, W, W);

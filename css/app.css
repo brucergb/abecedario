@@ -188,3 +188,9 @@ button:disabled { cursor: default; }
 @keyframes aparecer { from { opacity: 0; } }
 .confeti { position: fixed; top: -20px; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: caer linear forwards; }
 @keyframes caer { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* aviso corto (p. ej. tocar el engrane sin mantenerlo) */
+.globo { position: fixed; z-index: 50; max-width: 70vw; background: #2d2250; color: #fff; padding: 10px 16px;
+  border-radius: 16px; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); animation: aparecer .2s; }
+.ico { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.ico img { pointer-events: none; }

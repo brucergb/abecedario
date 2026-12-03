@@ -7,24 +7,28 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
 ## Qué tiene
 
 - **Abecedario**: las 27 letras (A–Z + Ñ) con mayúscula y minúscula. Cada letra tiene su **nombre**
-  en español de México ("be grande", "ve chica", "doble u", "i griega"), su **sonido** (sílabas
+  en español de México ("be", "ve", "doble u", "i griega"), su **sonido** (sílabas
   ma-me-mi-mo-mu) y una **palabra con dibujo** (eme de manzana). Las vocales van en rojo y las
-  consonantes en azul, como en la escuela.
+  consonantes en azul, como en la escuela. B y V se llaman solo "be" y "ve" (no "be grande" /
+  "ve chica") para que no se confundan con mayúscula y minúscula.
 - **7 juegos**, todos con instrucciones habladas (no hace falta saber leer):
   1. **¿Dónde está?**: escucha el nombre y toca la letra.
   2. **Mayúscula y minúscula**: une cada pareja (A con a).
   3. **¿Con qué empieza?**: ve el dibujo y elige su letra inicial. Excluye H, Ñ y X porque no se
      distinguen de oído al inicio de la palabra.
-  4. **Pinta la letra**: la pinta con el dedo; se acepta cuando cubre la letra sin salirse mucho.
+  4. **Pinta la letra**: la pinta con el dedo; se acepta cuando **pasó por cada trazo** (los de la
+     guía) y cubre buena parte de la letra sin salirse mucho. El pincel es más delgado que la letra.
      Muestra el **orden del trazo**: un número verde donde empieza cada trazo y flechas punteadas
      con la dirección. Al empezar se anima trazo por trazo; el botón **"Ver cómo"** lo repite.
+     Si se entró desde una letra, al terminar **"Salir"** regresa al abecedario para elegir otra.
   5. **Memorama**: parejas de mayúscula y minúscula.
   6. **En orden**: toca las letras en orden alfabético.
   7. **Sílabas**: escucha "ma" y elige entre ma / me / mi.
 - **Recompensas**: una estrella por ronda y un sticker nuevo cada 10 estrellas (álbum con el trofeo).
 - **Perfiles** por niño, con su avatar, estrellas y avance. Los juegos preguntan más las letras en
   las que se equivoca.
-- **Zona de papás**: en el menú, **mantén presionado el engrane ~1.5 s**. Ahí se elige qué letras
+- **Zona de papás**: en el menú, **mantén presionado el engrane ~1.5 s** (con un toque corto solo
+  sale un aviso; así los niños no entran por accidente). Ahí se elige qué letras
   practica (botones rápidos: Vocales, Vocales + M P L S, A–M, Todas), si se muestran mayúsculas,
   minúsculas o ambas, y se ve el avance por letra (verde la domina, amarillo va bien, rojo le
   cuesta). También se edita, reinicia o elimina el perfil.
@@ -54,7 +58,13 @@ ningún servicio para hablar.
   (large-v3): Piper (`es_MX-claude-high` y `es_MX-ald-medium`) se come la primera consonante de
   las palabras sueltas ("pa"→"la", "perro"→"rero") y Kokoro no tiene acento mexicano.
 - Las sílabas se mandan al TTS con acento ("bá", "cú"); sin él, la voz a veces las deletrea
-  ("cu" → "ce u"). El "sonido" de cada letra se arma uniendo las sílabas sueltas con pausas.
+  ("cu" → "ce u"). Excepciones en el campo `tts` de `data/letras.json` (van tal cual, sin
+  acentuar). Con algunas sílabas el acento hace que la voz las **deletree** ("bé" → "be, e"; "ñé"
+  → "eñe, e"); para esas se usa una **h al final** ("beh", "bih", "doh", "noh", "nuh", "puh",
+  "yeh", "ñeh"), que suena como una sola sílaba. "be" sin nada sonaba "bi" (como en inglés).
+  Cómo detectarlas: las deletreadas duran ~0.7 s y las normales ~0.5 s (`ffprobe` sobre
+  `audio/sil_*.mp3`); para saber si la vocal es e o i se mide el primer formante (F1 ≈ 450 Hz es
+  /e/, ≈ 300 Hz es /i/). El "sonido" de cada letra se arma uniendo las sílabas sueltas con pausas.
 - Piper queda como alternativa 100% local: `--motor piper` (hay que bajar la voz; ver abajo).
 
 ### Regenerar o cambiar audios (PowerShell, desde `C:\Repo\abecedario`)
@@ -134,10 +144,12 @@ En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcc
 
 Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se pueda
 
-Hecho: flechas de orden de trazo en "Pinta la letra".
+Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/ño, "be" que
+sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
+trazo, aviso del engrane).
 
 
-- [ ] ⏫ Escuchar las sílabas marcadas como dudosas en la revisión con Whisper ("be", "do", "nu", "ñe") y regenerar o grabar las que suenen raro
+- [ ] ⏫ Escuchar en el teléfono las sílabas corregidas con "h" (be, bi, do, no, nu, pu, ye, ñe, ño) y el nombre de la B y la C; grabar con voz propia las que aún suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy solo valida que cubra la letra)

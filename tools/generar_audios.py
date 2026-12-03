@@ -53,10 +53,12 @@ def clips() ->tuple[dict[str, str], dict[str, list[str]]]:
     for l in letras:
         tts = l.get("tts", {})
         palabra = tts.get("palabra", l["palabra"])
+        nombre = tts.get("nombre", l["nombre"])  # "beh": sin nada dice "bi" y con acento ("bé") la deletrea
         i = l["id"]
-        out[f"n_{i}"] = tts.get("nombre", l["nombre"])
+        out[f"n_{i}"] = nombre
         for s in l["silabas"]:
-            out[f"sil_{slug(s)}"] = acentuar(tts.get(s, s))
+            # lo que viene en "tts" va tal cual; si no, se acentúa ("ñé" se deletrea, por eso "ñeh")
+            out[f"sil_{slug(s)}"] = tts[s] if s in tts else acentuar(s)
         if l.get("sonidoTexto"):
             out[f"s_{i}"] = l["sonidoTexto"]
         elif l["silabas"]:
@@ -64,8 +66,8 @@ def clips() ->tuple[dict[str, str], dict[str, list[str]]]:
         else:
             unidos[f"s_{i}"] = [f"n_{i}"]
         out[f"p_{i}"] = palabra
-        out[f"d_{i}"] = f"{l['nombre']} de {palabra}."
-        out[f"q_{i}"] = f"¿Dónde está la {l['nombre']}?"
+        out[f"d_{i}"] = f"{nombre} de {palabra}."
+        out[f"q_{i}"] = f"¿Dónde está la {nombre}?"
         if l.get("inicio", True):
             out[f"e_{i}"] = f"¿Con qué letra empieza {palabra}?"
     out.update(frases)
