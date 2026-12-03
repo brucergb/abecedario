@@ -21,6 +21,7 @@ const JUEGOS = {
 
 let LETRAS = [];
 let TRAZOS = {};
+let SONIDOS = {}; // efectos de sonido por letra (data/sonidos.json → audio/fx_<id>.mp3)
 let POR_ID = {};
 
 // ---------------------------------------------------------------- utilidades
@@ -68,6 +69,8 @@ function play(clave) {
     audio.play().catch(() => fin(false));
   });
 }
+// "be de ballena" + el sonido de la ballena (si hay y está activado en la zona de papás)
+const decirPalabra = (l) => SONIDOS[l.id] && perfil()?.efectos !== false ? playSeq(["d_" + l.id, "fx_" + l.id], 250) : play("d_" + l.id);
 async function playSeq(claves, pausa = 120) {
   for (const c of claves) { if (!(await play(c))) return false; await sleep(pausa); }
   return true;
@@ -255,11 +258,11 @@ function vistaLetra(app, id) {
       h("button", { class: "flecha", "aria-label": "Anterior", onclick: () => ir("letra/" + ant.id) }, img("2B05")),
       h("button", { class: "letra-grande " + claseLetra(l), onclick: () => play("n_" + l.id) }, l.may, h("span", { class: "sep" }), l.min),
       h("button", { class: "flecha", "aria-label": "Siguiente", onclick: () => ir("letra/" + sig.id) }, img("27A1"))),
-    h("button", { class: "dibujo", onclick: () => play("d_" + l.id) }, img(l.img), h("span", {}, palabraMarcada(l))),
+    h("button", { class: "dibujo", onclick: () => decirPalabra(l) }, img(l.img), h("span", {}, palabraMarcada(l))),
     h("div", { class: "acciones" },
       h("button", { class: "accion", onclick: () => play("n_" + l.id) }, img("1F50A"), "Nombre"),
       h("button", { class: "accion", onclick: () => play("s_" + l.id) }, img("1F5E3"), "Sonido"),
-      h("button", { class: "accion", onclick: () => play("d_" + l.id) }, img(l.img), "Palabra"),
+      h("button", { class: "accion", onclick: () => decirPalabra(l) }, img(l.img), "Palabra"),
       h("button", { class: "accion", onclick: () => ir("juego/trazar/" + l.id) }, img("270F"), "Pintar")),
     l.silabas.length > 0 && h("div", { class: "silabas" },
       l.silabas.map((s) => h("button", { class: claseLetra(l), onclick: () => play("sil_" + slug(s)) }, s))),
@@ -654,6 +657,10 @@ function vistaPapas(app) {
   const pintarModo = () => modo.replaceChildren(...Object.entries(modos).map(([k, v]) =>
     h("button", { class: p.modo === k ? "on" : "", onclick: () => { p.modo = k; guardar(); pintarModo(); } }, v)));
   pintarModo();
+  const efectos = h("div", { class: "chips peq" });
+  const pintarEfectos = () => efectos.replaceChildren(...[[true, "Con efectos"], [false, "Sin efectos"]].map(([v, t]) =>
+    h("button", { class: (p.efectos !== false) === v ? "on" : "", onclick: () => { p.efectos = v; guardar(); pintarEfectos(); } }, t)));
+  pintarEfectos();
   const stats = LETRAS.map((l) => {
     const s = p.stats[l.id] || { ok: 0, mal: 0 };
     const tot = s.ok + s.mal, pct = tot ? Math.round(100 * s.ok / tot) : null;
@@ -671,6 +678,8 @@ function vistaPapas(app) {
         preset("Todas", LETRAS.map((l) => l.id))),
       chips),
     h("section", {}, h("h2", {}, "Cómo se muestran las letras"), modo),
+    h("section", {}, h("h2", {}, "Efectos de sonido"),
+      h("p", {}, "Después de la palabra suena el animal o cosa (la ballena, los dados…)."), efectos),
     h("section", {}, h("h2", {}, "Avance por letra"),
       h("p", {}, "Verde: la domina · amarillo: va bien · rojo: le cuesta (los juegos se la preguntan más)."),
       h("div", { class: "stats" }, stats)),
@@ -679,7 +688,7 @@ function vistaPapas(app) {
         h("button", { class: "boton", onclick: () => formPerfil(app, false, p) }, img(p.avatar), "Editar"),
         h("button", { class: "boton", onclick: () => { if (confirm(`¿Borrar el avance y las estrellas de ${p.nombre}?`)) { Object.assign(p, { estrellas: 0, stickers: [], stats: {} }); guardar(); render(); } } }, img("1F504"), "Reiniciar avance"),
         h("button", { class: "boton peligro", onclick: () => { if (confirm(`¿Eliminar el perfil de ${p.nombre}?`)) { perfiles = perfiles.filter((x) => x !== p); guardar(); localStorage.removeItem(K_ACTUAL); ir(""); } } }, img("1F5D1"), "Eliminar"))),
-    h("p", { class: "nota" }, "El avance se guarda solo en este dispositivo. Voz: Microsoft Dalia (es-MX) · Dibujos: OpenMoji (CC BY-SA 4.0) · Letra: Andika (SIL OFL).")));
+    h("p", { class: "nota" }, "El avance se guarda solo en este dispositivo. Voz: Microsoft Dalia (es-MX) · Dibujos: OpenMoji (CC BY-SA 4.0) · Efectos: Freesound y Wikimedia Commons (CC0) · Letra: Andika (SIL OFL).")));
 }
 
 // ---------------------------------------------------------------- arranque
@@ -687,6 +696,7 @@ function vistaPapas(app) {
   LETRAS = await (await fetch("data/letras.json")).json();
   POR_ID = Object.fromEntries(LETRAS.map((l) => [l.id, l]));
   TRAZOS = await (await fetch("data/trazos.json")).json().catch(() => ({}));
+  SONIDOS = await (await fetch("data/sonidos.json")).json().catch(() => ({}));
   // perfiles creados antes de que existieran letras nuevas
   perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
   await document.fonts.load("700 1em Andika").catch(() => {});

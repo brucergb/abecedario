@@ -11,6 +11,8 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   ma-me-mi-mo-mu) y una **palabra con dibujo** (eme de manzana). Las vocales van en rojo y las
   consonantes en azul, como en la escuela. B y V se llaman solo "be" y "ve" (no "be grande" /
   "ve chica") para que no se confundan con mayúscula y minúscula.
+- **Efectos de sonido**: al tocar el dibujo (o "Palabra") dice "be de ballena" y luego suena la
+  ballena; la vaca muge, el dado rueda, el taxi pita… Se apagan en la zona de papás.
 - **7 juegos**, todos con instrucciones habladas (no hace falta saber leer):
   1. **¿Dónde está?**: escucha el nombre y toca la letra.
   2. **Mayúscula y minúscula**: une cada pareja (A con a).
@@ -42,6 +44,7 @@ index.html, css/, js/app.js   la app (sin build, sin frameworks)
 data/letras.json              letras, nombres, sílabas, palabra e imagen de cada una
 data/frases.json              frases habladas (felicitaciones, instrucciones)
 data/trazos.json              orden y dirección de los trazos de cada letra (ver abajo)
+data/sonidos.json             de dónde salió cada efecto de sonido (audio/fx_<letra>.mp3)
 audio/*.mp3                   voz pregenerada (≈2.4 MB)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
 sw.js, precache.json          service worker (offline) · manifest.webmanifest, icons/
@@ -95,6 +98,29 @@ repo es público, las grabaciones también lo serán.
 
 Para Piper: `.\.venv\Scripts\python.exe -m piper.download_voices --download-dir tools\voces es_MX-claude-high`.
 
+## Efectos de sonido
+
+Salen de [Freesound](https://freesound.org) y [Wikimedia Commons](https://commons.wikimedia.org)
+(el elefante), **solo con licencia CC0** (dominio público): el repo es público, así que no se pueden usar sonidos de YouTube u otros con derechos. El autor y enlace de
+cada uno quedan en `data/sonidos.json`. Para cambiarlos (PowerShell, desde `C:\Repo\abecedario`):
+
+```powershell
+.\.venv\Scripts\python.exe tools\sonidos.py buscar               # 4 candidatos por palabra en muestras\sonidos\
+.\.venv\Scripts\python.exe tools\sonidos.py buscar elefante      # solo una palabra
+```
+
+1. Abre <http://localhost:8791/tools/sonidos.html>, escucha y elige (el botón morado reproduce
+   "be de ballena" + el sonido, como en la app). Copia el texto de abajo.
+2. `.\.venv\Scripts\python.exe tools\sonidos.py elegir "abeja=4 ballena=4 uvas=sol:3 elefante=0"`
+   (`0` = sin sonido; `sol:3` = el candidato 3 de otra palabra).
+3. `tools\precache.py`.
+
+Las búsquedas (en inglés) están en `BUSQUEDAS` dentro de `tools/sonidos.py`. Cada efecto se recorta
+a la ventana de ~2.5 s con más energía, con fundido y volumen igualado a la voz. Koala usa
+ronquidos (no hay grabaciones libres de koalas) y jirafa un "boing" (casi no hacen ruido).
+El elefante se eligió aparte (Commons): en Freesound no había uno CC0 que no sonara áspero.
+Si algún día se usa uno CC BY, hay que poner el crédito al autor en el README y en la zona de papás.
+
 ## Orden de los trazos
 
 `data/trazos.json` tiene, por letra, la lista de trazos en orden. Cada trazo es un path SVG
@@ -139,6 +165,7 @@ En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcc
 - Fuente: [Andika](https://software.sil.org/andika/) de SIL, OFL 1.1: diseñada para quienes
   aprenden a leer (la "a" y la "g" de un solo trazo).
 - Voz: Microsoft Azure Neural TTS (Dalia, es-MX) generada con edge-tts.
+- Efectos de sonido: Freesound y Wikimedia Commons, CC0 (autores en `data/sonidos.json`).
 
 ## Pendientes
 
@@ -146,7 +173,7 @@ Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se 
 
 Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/ño, "be" que
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
-trazo, aviso del engrane).
+trazo, aviso del engrane); efectos de sonido de las 27 palabras.
 
 
 - [ ] ⏫ Escuchar en el teléfono las sílabas corregidas con "h" (be, bi, do, no, nu, pu, ye, ñe, ño) y el nombre de la B y la C; grabar con voz propia las que aún suenen raro

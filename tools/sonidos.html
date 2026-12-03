@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- Elegir el efecto de sonido de cada palabra. Antes: tools\sonidos.py buscar.
+     Abrir: http://localhost:8791/tools/sonidos.html -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonidos</title>
+<style>
+body { font: 16px system-ui, sans-serif; margin: 0 auto; max-width: 900px; padding: 12px; background: #f6f3ff; color: #2d2250; }
+h1 { font-size: 1.4rem; }
+.fila { background: #fff; border-radius: 14px; padding: 10px 14px; margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fila img { width: 48px; height: 48px; }
+.fila b { width: 110px; font-size: 1.2rem; }
+label { display: flex; align-items: center; gap: 4px; border: 2px solid #ddd; border-radius: 10px; padding: 4px 8px; cursor: pointer; }
+label:has(input:checked) { border-color: #6c4ce0; background: #efeaff; }
+button { font-size: 1.1rem; border: 0; border-radius: 10px; padding: 6px 10px; background: #6c4ce0; color: #fff; cursor: pointer; }
+label button { background: #2ba84a; }
+small { color: #777; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#salida { width: 100%; height: 90px; font: 14px monospace; }
+</style></head><body>
+<h1>Efectos de sonido · elige uno por palabra</h1>
+<p>▶ reproduce el candidato. 🗣 reproduce "be de ballena" + el sonido elegido, como en la app.
+"Ninguno" deja la palabra sin efecto. Al final copia el texto de abajo.</p>
+<div id="lista"></div>
+<p><textarea id="salida" readonly></textarea><br><button id="copiar">Copiar elección</button></p>
+<script type="module">
+const datos = await (await fetch("../muestras/sonidos/candidatos.json")).json();
+const letras = await (await fetch("../data/letras.json")).json();
+const audio = new Audio();
+const tocar = (src) => new Promise((res) => { audio.src = src; audio.onended = res; audio.onerror = res; audio.play(); });
+const eleccion = {};
+const salida = document.getElementById("salida");
+const actualizar = () => salida.value = Object.entries(eleccion).map(([p, n]) => `${p}=${n}`).join(" ");
+for (const l of letras) {
+  const d = datos[l.id]; if (!d) continue;
+  const fila = document.createElement("div"); fila.className = "fila";
+  fila.innerHTML = `<img src="../img/${l.img}.svg"><b>${l.palabra}</b>`;
+  eleccion[l.palabra] = 1;
+  const opcion = (n, texto, src, titulo) => {
+    const lab = document.createElement("label");
+    lab.innerHTML = `<input type="radio" name="${l.id}" ${n === 1 ? "checked" : ""}> ${texto}`;
+    if (src) { const b = document.createElement("button"); b.textContent = "▶"; b.onclick = (e) => { e.preventDefault(); tocar(src); }; lab.append(b); }
+    if (titulo) { const s = document.createElement("small"); s.textContent = titulo; s.title = titulo; lab.append(s); }
+    lab.querySelector("input").onchange = () => { eleccion[l.palabra] = n; actualizar(); };
+    fila.append(lab);
+  };
+  d.candidatos.forEach((c, i) => opcion(i + 1, i + 1, `../muestras/sonidos/${c.archivo}`, `${c.titulo} · ${c.recorte.toFixed(1)} s`));
+  opcion(0, "Ninguno");
+  const juntos = document.createElement("button"); juntos.textContent = "🗣";
+  juntos.onclick = async () => { await tocar(`../audio/d_${l.id}.mp3`); const n = eleccion[l.palabra];
+    if (n) { await new Promise((r) => setTimeout(r, 200)); tocar(`../muestras/sonidos/${d.candidatos[n - 1].archivo}`); } };
+  fila.append(juntos);
+  document.getElementById("lista").append(fila);
+}
+actualizar();
+document.getElementById("copiar").onclick = () => { salida.select(); navigator.clipboard?.writeText(salida.value); };
+</script></body></html>
