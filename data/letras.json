@@ -5,7 +5,7 @@
   {"id": "d",  "may": "D", "min": "d", "nombre": "de",        "silabas": ["da","de","di","do","du"],       "palabra": "dado",     "img": "1F3B2", "tts": {"do": "doh"}},
   {"id": "e",  "may": "E", "min": "e", "nombre": "e",         "silabas": [],                               "palabra": "elefante", "img": "1F418", "nota": "Vocal."},
   {"id": "f",  "may": "F", "min": "f", "nombre": "efe",       "silabas": ["fa","fe","fi","fo","fu"],       "palabra": "fresa",    "img": "1F353"},
-  {"id": "g",  "may": "G", "min": "g", "nombre": "ge",        "silabas": ["ga","gue","gui","go","gu"],     "palabra": "gato",     "img": "1F431", "nota": "Con a, o, u suena suave (gato); con e, i suena como J (gelatina)."},
+  {"id": "g",  "may": "G", "min": "g", "nombre": "ge",        "silabas": ["ga","gue","gui","go","gu","ge","gi"],"palabra": "gato",     "img": "1F431", "nota": "Con a, o, u suena suave (gato); con e, i suena como J (gelatina)."},
   {"id": "h",  "may": "H", "min": "h", "nombre": "hache",     "silabas": ["ha","he","hi","ho","hu"],       "palabra": "helado",   "img": "1F366", "inicio": false, "nota": "La hache no suena: helado se dice «elado»."},
   {"id": "i",  "may": "I", "min": "i", "nombre": "i",         "silabas": [],                               "palabra": "iglesia",  "img": "26EA",  "nota": "Vocal."},
   {"id": "j",  "may": "J", "min": "j", "nombre": "jota",      "silabas": ["ja","je","ji","jo","ju"],       "palabra": "jirafa",   "img": "1F992"},

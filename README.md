@@ -79,7 +79,8 @@ ningún servicio para hablar.
   ("güé" sonaba "gue" y "hué"/"uí" sonaba "ue"/"ui"). Para probar variantes conviene armar una
   página con botones y escucharlas en el teléfono: Whisper no distingue bien sílabas sueltas.
   Ojo: Dalia no siempre devuelve exactamente el mismo audio; si una quedó bien, no la regeneres
-  con `--force` sin volver a escucharla. La X no tiene sílabas a propósito (al inicio suena
+  con `--force` sin volver a escucharla. La G tiene 7 sílabas (ga, gue, gui, go, gu, ge, gi): ge/gi suenan
+  igual que je/ji (es el mismo audio). La X no tiene sílabas a propósito (al inicio suena
   distinto en cada palabra: xilófono, Xochimilco).
 - La app reproduce con **Web Audio** (cada MP3 se decodifica una vez y queda en memoria), no con
   `<audio>`: en el Infinix (MediaTek con DTS) el `<audio>` distorsionaba a ratos y daba un clic al
@@ -199,7 +200,8 @@ Prioridad: 🔺 urgente · ⏫ alta · 🔼 media · 🔽 baja · ⏬ cuando se 
 Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/ño, "be" que
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
-juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi.
+juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
+(además de gue/gui, como la C con ce/ci).
 
 
 - [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro
