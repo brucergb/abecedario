@@ -2,6 +2,10 @@
 
 Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
 
+## 1.1 · 2026-12-04
+
+- La zona de papás queda solo con la configuración. La versión está arriba al centro: al tocarla se ven las novedades y se puede buscar actualización. Un punto rojo avisa cuando hay novedades sin ver.
+
 ## 1.0 · 2026-12-04
 
 - Las actualizaciones llegan solas: la app solo baja lo que cambió y se actualiza al volver al menú, sin interrumpir un juego.

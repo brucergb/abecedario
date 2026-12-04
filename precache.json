@@ -1,6 +1,6 @@
 {
-"version": "4676978fae",
-"app": "1.0",
+"version": "8575ac8eec",
+"app": "1.1",
 "archivos": {
 "./": "a5af757915d0",
 "audio/bien1.mp3": "bb5f674b55f5",
@@ -361,8 +361,8 @@
 "audio/w_vaca.mp3": "4ecfd8f3b601",
 "audio/w_vela.mp3": "fbafa1e31375",
 "audio/w_zapato.mp3": "f6cb208b867e",
-"css/app.css": "dbaaefc60033",
-"data/cambios.json": "2328130a8707",
+"css/app.css": "938642e349ad",
+"data/cambios.json": "b9481240e34a",
 "data/frases.json": "86003802774a",
 "data/letras.json": "e384fa76d642",
 "data/palabras.json": "06a5ec3e5319",
@@ -480,12 +480,13 @@
 "img/270B.svg": "2582aa357f5f",
 "img/270F.svg": "ecba2acd2790",
 "img/2728.svg": "76228cbcc43f",
+"img/274C.svg": "cd6865688e39",
 "img/2795.svg": "fbb48377d70f",
 "img/27A1.svg": "7f3bb7ebf25e",
 "img/2B05.svg": "64b8422ea3ef",
 "img/2B50.svg": "0927c3818e30",
 "index.html": "a5af757915d0",
-"js/app.js": "3bb87750f8fe",
+"js/app.js": "cb5a717e651c",
 "js/trazos.js": "f343470833b0",
 "manifest.webmanifest": "3a9bd1ab8d89"
 }

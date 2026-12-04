@@ -38,9 +38,10 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   sale un aviso; así los niños no entran por accidente). Ahí se elige qué letras
   practica (botones rápidos: Vocales, Vocales + M P L S, A–M, Todas), si se muestran mayúsculas,
   minúsculas o ambas, y se ve el avance por letra (verde la domina, amarillo va bien, rojo le
-  cuesta). También se edita, reinicia o elimina el perfil. Arriba está la **versión** de la app,
-  el botón **Buscar actualización** y las **novedades** (lo que salió desde la última visita se
-  marca "¡Nuevo!"). Historial completo en [`CHANGELOG.md`](CHANGELOG.md).
+  cuesta). También se edita, reinicia o elimina el perfil. Arriba al centro está la **versión**
+  de la app (con un punto rojo si hay novedades sin ver); al tocarla se abren las **novedades**
+  (lo nuevo desde la última vez se marca "¡Nuevo!") y el botón **Buscar actualización**.
+  Historial completo en [`CHANGELOG.md`](CHANGELOG.md).
 
 El avance se guarda en el navegador de cada dispositivo (`localStorage`); no hay servidor ni cuentas.
 
@@ -186,8 +187,8 @@ Abrir <http://localhost:8791>. Los puertos 8080, 8765 y 8766 ya los usan otras c
 
 No hay que hacer nada: la app busca versión nueva al abrirse, cada vez que vuelve al frente y
 cada 30 min. La baja en segundo plano y se aplica (recarga la página) cuando el niño está en el
-menú o en la pantalla de perfiles, nunca a media actividad. En la zona de papás se puede forzar
-con **Buscar actualización** y ahí se ve qué versión tiene.
+menú o en la pantalla de perfiles, nunca a media actividad. En la zona de papás, tocando la versión
+(arriba al centro), se puede forzar con **Buscar actualización**.
 
 Detalles (`sw.js`):
 - Solo se bajan los archivos cuyo hash cambió; los demás se copian de la versión anterior. Un
@@ -227,7 +228,8 @@ Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
 juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
-(además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0).
+(además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0); novedades en una hoja
+que se abre tocando la versión (1.1).
 
 
 - [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro

@@ -208,13 +208,25 @@ button:disabled { cursor: default; }
 .juego:has(.casillas) { gap: 16px; }
 .juego:has(.casillas) .tarjeta-dibujo img { width: clamp(110px, 32vw, 170px); height: clamp(110px, 32vw, 170px); }
 
-/* zona de papás: versión y novedades */
-.papas .version .estado { color: var(--suave); font-weight: 400; }
-.papas h3 { margin: 14px 0 4px; font-size: 1.1rem; color: var(--morado); }
+/* versión (arriba al centro en la zona de papás) y hoja de novedades */
+.barra .esp:has(.version-pill) { display: flex; justify-content: center; }
+.version-pill { position: relative; background: #fff; border-radius: 999px; padding: 8px 18px; font-size: 1.05rem;
+  color: var(--morado); box-shadow: var(--sombra); }
+.version-pill .punto { position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--vocal); border: 2px solid #fff; }
+.hoja { position: fixed; inset: 0; background: rgba(45, 34, 80, .55); display: grid; place-items: center; z-index: 40;
+  padding: 16px; animation: aparecer .25s; }
+.hoja-caja { background: #fff; border-radius: var(--radio); padding: 16px 18px; width: min(560px, 100%);
+  max-height: 85vh; overflow-y: auto; }
+.hoja-cab { display: flex; align-items: center; justify-content: space-between; }
+.hoja-cab h2 { margin: 0; color: var(--morado); font-size: 1.4rem; }
+.hoja-cab .ico { box-shadow: none; }
+.hoja .estado { color: var(--suave); font-weight: 400; }
+.hoja h3 { margin: 14px 0 4px; font-size: 1.1rem; color: var(--morado); }
 .novedades { margin: 4px 0; padding-left: 0; list-style: none; font-weight: 400; }
 .novedades > li { padding: 8px 10px; border-radius: 10px; margin: 4px 0; }
 .novedades > li.nuevo { background: #fff6d6; }
 .novedades ul { margin: 4px 0 0; padding-left: 22px; color: var(--suave); }
 .novedades .etiqueta { background: var(--morado); color: #fff; font-size: .8rem; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
-.papas details summary { cursor: pointer; color: var(--morado); margin-top: 8px; }
+.hoja details summary { cursor: pointer; color: var(--morado); margin-top: 8px; }
 .version-app { font-size: .85rem; margin-top: 18px; opacity: .7; }

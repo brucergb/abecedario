@@ -203,7 +203,7 @@ function globo(el, texto) {
 async function render() {
   gen++;
   callar();
-  document.querySelectorAll(".popup,.confeti,.estrella-vuela,.globo").forEach((e) => e.remove());
+  document.querySelectorAll(".popup,.hoja,.confeti,.estrella-vuela,.globo").forEach((e) => e.remove());
   const [ruta = "", arg, arg2] = location.hash.replace(/^#\/?/, "").split("/");
   const app = $("#app");
   app.replaceChildren();
@@ -776,8 +776,7 @@ function vistaPapas(app) {
     return h("div", { class: cls }, spanLetra(l, "may"), spanLetra(l, "min"),
       h("small", {}, pct == null ? "sin datos" : `${pct}% · ${s.ok}✓ ${s.mal}✗`));
   });
-  app.append(barra(), h("div", { class: "papas" },
-    seccionVersion(),
+  app.append(barra({ centro: CAMBIOS.length ? botonVersion() : null }), h("div", { class: "papas" },
     h("section", {}, h("h2", {}, `Letras que practica ${p.nombre}`),
       h("p", {}, "Los juegos solo usan las letras marcadas. Para empezar conviene ir de pocas en pocas (p. ej. vocales) e ir agregando."),
       h("div", { class: "chips peq" },
@@ -856,24 +855,37 @@ function iniciarActualizaciones() {
   setInterval(() => { if (document.visibilityState === "visible") revisar(); }, 30 * 60 * 1000);
 }
 
-function seccionVersion() {
-  const visto = localStorage.getItem(K_VISTA);
-  // la primera vez no se marca nada como nuevo; después, lo que salió desde la última visita
-  const esNueva = (c) => visto && masNueva(c.version, visto) > 0;
+// En la zona de papás, arriba al centro: "Versión 1.0" (con un punto si hay novedades sin ver).
+// Al tocarlo se abre la hoja con la actualización manual y el registro de cambios.
+const visto = () => localStorage.getItem(K_VISTA);
+// la primera vez no se marca nada como nuevo; después, lo que salió desde la última vez que se abrió
+const esNueva = (c) => !!visto() && masNueva(c.version, visto()) > 0;
+function botonVersion() {
+  return h("button", { class: "version-pill", onclick: abrirVersion },
+    `Versión ${versionApp()}`, CAMBIOS.some(esNueva) && h("span", { class: "punto", "aria-label": "Hay novedades" }));
+}
+function abrirVersion() {
+  const nuevas = new Set(CAMBIOS.filter(esNueva));
   localStorage.setItem(K_VISTA, versionApp());
-  const entrada = (c) => h("li", { class: esNueva(c) ? "nuevo" : "" },
-    h("b", {}, `${c.version}`, esNueva(c) && h("span", { class: "etiqueta" }, "¡Nuevo!")), ` · ${c.fecha}`,
+  document.querySelector(".version-pill .punto")?.remove();
+  const entrada = (c) => h("li", { class: nuevas.has(c) ? "nuevo" : "" },
+    h("b", {}, c.version, nuevas.has(c) && h("span", { class: "etiqueta" }, "¡Nuevo!")), ` · ${c.fecha}`,
     h("ul", {}, c.cambios.map((x) => h("li", {}, x))));
-  const recientes = CAMBIOS.filter((c, i) => i < 2 || esNueva(c));
+  const recientes = CAMBIOS.filter((c, i) => i < 2 || nuevas.has(c));
   const viejas = CAMBIOS.slice(recientes.length);
-  return h("section", { class: "version" },
-    h("h2", {}, `Versión ${versionApp()}`),
-    h("div", { class: "acciones", style: "justify-content:flex-start;align-items:center" },
-      h("button", { class: "boton", onclick: buscarActualizacion }, img("1F504"), "Buscar actualización"),
-      h("span", { id: "act-estado", class: "estado" }, TEXTO_ACT[act.estado]?.() || "")),
-    h("h3", {}, "Novedades"),
-    h("ul", { class: "novedades" }, recientes.map(entrada)),
-    viejas.length > 0 && h("details", {}, h("summary", {}, "Versiones anteriores"), h("ul", { class: "novedades" }, viejas.map(entrada))));
+  const cerrar = () => hoja.remove();
+  const hoja = h("div", { class: "hoja", onclick: (e) => { if (e.target === hoja) cerrar(); } },
+    h("div", { class: "hoja-caja" },
+      h("div", { class: "hoja-cab" }, h("h2", {}, `Versión ${versionApp()}`),
+        h("button", { class: "ico", "aria-label": "Cerrar", onclick: cerrar }, img("274C"))),
+      h("div", { class: "acciones", style: "justify-content:flex-start;align-items:center" },
+        h("button", { class: "boton", onclick: buscarActualizacion }, img("1F504"), "Buscar actualización"),
+        h("span", { id: "act-estado", class: "estado" }, TEXTO_ACT[act.estado]?.() || "")),
+      h("h3", {}, "Novedades"),
+      h("ul", { class: "novedades" }, recientes.map(entrada)),
+      viejas.length > 0 && h("details", {}, h("summary", {}, "Versiones anteriores"),
+        h("ul", { class: "novedades" }, viejas.map(entrada)))));
+  document.body.append(hoja);
 }
 
 // ---------------------------------------------------------------- arranque
