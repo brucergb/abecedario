@@ -1,0 +1,36 @@
+[
+  {"version": "1.0", "fecha": "2026-12-04", "cambios": [
+    "Las actualizaciones llegan solas: la app solo baja lo que cambió y se actualiza al volver al menú, sin interrumpir un juego.",
+    "Botón «Buscar actualización» en la zona de papás.",
+    "Número de versión y esta lista de novedades."
+  ]},
+  {"version": "0.8", "fecha": "2026-12-04", "cambios": [
+    "La G ahora tiene también ge y gi (suenan como J), además de gue y gui."
+  ]},
+  {"version": "0.7", "fecha": "2026-12-03", "cambios": [
+    "Se arregló el audio que a veces se distorsionaba o daba un clic en algunos teléfonos.",
+    "Mejor pronunciación de po, Q (cu), yi, yo, yu, we y wi."
+  ]},
+  {"version": "0.6", "fecha": "2026-12-03", "cambios": [
+    "En el título, la primera e de «abecedario» ya sale en rojo como las demás vocales."
+  ]},
+  {"version": "0.5", "fecha": "2026-12-03", "cambios": [
+    "Juego nuevo: «Arma la palabra» (toca las sílabas en orden; empieza con palabras de 2 sílabas y luego de 3).",
+    "Los efectos de sonido ahora suenan todos al mismo volumen."
+  ]},
+  {"version": "0.4", "fecha": "2026-12-03", "cambios": [
+    "Efectos de sonido divertidos para cada palabra (la ballena, los dados, el perro…). Se pueden apagar en la zona de papás."
+  ]},
+  {"version": "0.3", "fecha": "2026-12-03", "cambios": [
+    "Correcciones de Adri: ñe/ño y la B (be) ya se pronuncian bien, y las letras se nombran sin «grande» ni «chica».",
+    "«Salir» de un juego regresa al abecedario.",
+    "Pinta la letra: pincel más delgado y hay que pasar por todos los trazos.",
+    "El engrane explica que hay que mantenerlo presionado."
+  ]},
+  {"version": "0.2", "fecha": "2026-12-03", "cambios": [
+    "Pinta la letra: flechas y animación que enseñan el orden de los trazos."
+  ]},
+  {"version": "0.1", "fecha": "2026-12-03", "cambios": [
+    "Primera versión: letras con su nombre, sonido y palabra, perfiles, estrellas, stickers y 7 juegos."
+  ]}
+]

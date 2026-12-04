@@ -1,0 +1,46 @@
+# Cambios
+
+Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
+
+## 1.0 · 2026-12-04
+
+- Las actualizaciones llegan solas: la app solo baja lo que cambió y se actualiza al volver al menú, sin interrumpir un juego.
+- Botón «Buscar actualización» en la zona de papás.
+- Número de versión y esta lista de novedades.
+
+## 0.8 · 2026-12-04
+
+- La G ahora tiene también ge y gi (suenan como J), además de gue y gui.
+
+## 0.7 · 2026-12-03
+
+- Se arregló el audio que a veces se distorsionaba o daba un clic en algunos teléfonos.
+- Mejor pronunciación de po, Q (cu), yi, yo, yu, we y wi.
+
+## 0.6 · 2026-12-03
+
+- En el título, la primera e de «abecedario» ya sale en rojo como las demás vocales.
+
+## 0.5 · 2026-12-03
+
+- Juego nuevo: «Arma la palabra» (toca las sílabas en orden; empieza con palabras de 2 sílabas y luego de 3).
+- Los efectos de sonido ahora suenan todos al mismo volumen.
+
+## 0.4 · 2026-12-03
+
+- Efectos de sonido divertidos para cada palabra (la ballena, los dados, el perro…). Se pueden apagar en la zona de papás.
+
+## 0.3 · 2026-12-03
+
+- Correcciones de Adri: ñe/ño y la B (be) ya se pronuncian bien, y las letras se nombran sin «grande» ni «chica».
+- «Salir» de un juego regresa al abecedario.
+- Pinta la letra: pincel más delgado y hay que pasar por todos los trazos.
+- El engrane explica que hay que mantenerlo presionado.
+
+## 0.2 · 2026-12-03
+
+- Pinta la letra: flechas y animación que enseñan el orden de los trazos.
+
+## 0.1 · 2026-12-03
+
+- Primera versión: letras con su nombre, sonido y palabra, perfiles, estrellas, stickers y 7 juegos.

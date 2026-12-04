@@ -24,6 +24,7 @@ let LETRAS = [];
 let TRAZOS = {};
 let PALABRAS = []; // juego "Arma la palabra" (data/palabras.json)
 let SONIDOS = {}; // efectos de sonido por letra (data/sonidos.json → audio/fx_<id>.mp3)
+let CAMBIOS = []; // versiones y novedades (data/cambios.json); la primera es la versión actual
 let POR_ID = {};
 
 // ---------------------------------------------------------------- utilidades
@@ -210,6 +211,7 @@ async function render() {
   const vistas = { "": vistaPerfiles, menu: vistaMenu, abc: vistaAbc, letra: vistaLetra, juego: vistaJuego, album: vistaAlbum, papas: vistaPapas };
   (vistas[ruta] || vistaMenu)(app, arg, arg2);
   if (alEntrar) { play(alEntrar); alEntrar = null; }
+  aplicarSiSeguro();
 }
 
 // ---------------------------------------------------------------- vistas
@@ -224,7 +226,8 @@ function vistaPerfiles(app) {
     perfiles.map((p) => h("button", { class: "perfil", onclick: () => { localStorage.setItem(K_ACTUAL, p.id); ir("menu", "hola"); } },
       img(p.avatar), p.nombre, h("small", {}, img("2B50"), p.estrellas))),
     h("button", { class: "perfil nuevo", onclick: () => formPerfil(app) }, img("2795"), "Agregar"));
-  app.append(titulo(), perfiles.length ? lista : formPerfil(app, true));
+  app.append(titulo(), perfiles.length ? lista : formPerfil(app, true),
+    versionApp() && h("p", { class: "nota version-app" }, `Versión ${versionApp()}`));
 }
 
 function formPerfil(app, devolver = false, editar = null) {
@@ -774,6 +777,7 @@ function vistaPapas(app) {
       h("small", {}, pct == null ? "sin datos" : `${pct}% · ${s.ok}✓ ${s.mal}✗`));
   });
   app.append(barra(), h("div", { class: "papas" },
+    seccionVersion(),
     h("section", {}, h("h2", {}, `Letras que practica ${p.nombre}`),
       h("p", {}, "Los juegos solo usan las letras marcadas. Para empezar conviene ir de pocas en pocas (p. ej. vocales) e ir agregando."),
       h("div", { class: "chips peq" },
@@ -796,6 +800,82 @@ function vistaPapas(app) {
     h("p", { class: "nota" }, "El avance se guarda solo en este dispositivo. Voz: Microsoft Dalia (es-MX) · Dibujos: OpenMoji (CC BY-SA 4.0) · Efectos: Freesound y Wikimedia Commons (CC0) · Letra: Andika (SIL OFL).")));
 }
 
+// ---------------------------------------------------------------- actualizaciones
+// El service worker baja la versión nueva en segundo plano (solo lo que cambió) y se activa solo;
+// aquí la página se recarga hasta estar en una pantalla segura (perfiles, menú, zona de papás),
+// nunca a media actividad. Se busca versión nueva al abrir, al volver a la app y cada 30 min.
+const K_VISTA = "abc.versionVista";
+const versionApp = () => CAMBIOS[0]?.version || "";
+const numVersion = (v) => (v || "0").split(".").map(Number);
+const masNueva = (a, b) => { const [x, y] = [numVersion(a), numVersion(b)]; return x[0] - y[0] || (x[1] || 0) - (y[1] || 0); };
+const act = { reg: null, estado: "", pct: null, lista: false, recargando: false };
+const TEXTO_ACT = {
+  buscando: () => "Buscando…",
+  bajando: () => `Descargando la versión nueva…${act.pct != null ? ` ${act.pct}%` : ""}`,
+  lista: () => "Versión nueva lista: se aplica al volver al menú.",
+  aldia: () => "Ya tienes la versión más nueva.",
+  error: () => "No se pudo revisar (¿hay internet?).",
+};
+function pintarAct() {
+  const el = $("#act-estado");
+  if (el) el.textContent = TEXTO_ACT[act.estado]?.() || "";
+}
+const pantallaSegura = () => ["", "menu", "papas"].includes(location.hash.replace(/^#\/?/, "").split("/")[0]);
+function aplicarSiSeguro() {
+  if (act.lista && !act.recargando && pantallaSegura()) { act.recargando = true; location.reload(); }
+}
+async function buscarActualizacion() {
+  if (!act.reg) return;
+  act.estado = "buscando"; act.pct = null; pintarAct();
+  try {
+    await act.reg.update();
+    if (!act.reg.installing && !act.reg.waiting && !act.lista) act.estado = "aldia";
+  } catch { act.estado = "error"; }
+  pintarAct();
+}
+function iniciarActualizaciones() {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  const sw = navigator.serviceWorker;
+  const habiaVersion = !!sw.controller; // la primera instalación no recarga
+  sw.addEventListener("controllerchange", () => {
+    if (!habiaVersion) return;
+    act.lista = true; act.estado = "lista"; pintarAct(); aplicarSiSeguro();
+  });
+  sw.addEventListener("message", (e) => {
+    if (e.data?.tipo !== "progreso" || !act.reg?.installing) return;
+    act.estado = "bajando"; act.pct = Math.round(100 * e.data.hechos / e.data.total); pintarAct();
+  });
+  sw.register("sw.js").then((reg) => {
+    act.reg = reg;
+    if (reg.installing) act.estado = "bajando";
+    reg.addEventListener("updatefound", () => { act.estado = "bajando"; act.pct = null; pintarAct(); });
+    pintarAct();
+  }).catch(() => {});
+  const revisar = () => act.reg?.update().catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisar(); });
+  setInterval(() => { if (document.visibilityState === "visible") revisar(); }, 30 * 60 * 1000);
+}
+
+function seccionVersion() {
+  const visto = localStorage.getItem(K_VISTA);
+  // la primera vez no se marca nada como nuevo; después, lo que salió desde la última visita
+  const esNueva = (c) => visto && masNueva(c.version, visto) > 0;
+  localStorage.setItem(K_VISTA, versionApp());
+  const entrada = (c) => h("li", { class: esNueva(c) ? "nuevo" : "" },
+    h("b", {}, `${c.version}`, esNueva(c) && h("span", { class: "etiqueta" }, "¡Nuevo!")), ` · ${c.fecha}`,
+    h("ul", {}, c.cambios.map((x) => h("li", {}, x))));
+  const recientes = CAMBIOS.filter((c, i) => i < 2 || esNueva(c));
+  const viejas = CAMBIOS.slice(recientes.length);
+  return h("section", { class: "version" },
+    h("h2", {}, `Versión ${versionApp()}`),
+    h("div", { class: "acciones", style: "justify-content:flex-start;align-items:center" },
+      h("button", { class: "boton", onclick: buscarActualizacion }, img("1F504"), "Buscar actualización"),
+      h("span", { id: "act-estado", class: "estado" }, TEXTO_ACT[act.estado]?.() || "")),
+    h("h3", {}, "Novedades"),
+    h("ul", { class: "novedades" }, recientes.map(entrada)),
+    viejas.length > 0 && h("details", {}, h("summary", {}, "Versiones anteriores"), h("ul", { class: "novedades" }, viejas.map(entrada))));
+}
+
 // ---------------------------------------------------------------- arranque
 (async function iniciar() {
   LETRAS = await (await fetch("data/letras.json")).json();
@@ -806,6 +886,7 @@ function vistaPapas(app) {
   // perfiles creados antes de que existieran letras nuevas
   perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
   await document.fonts.load("700 1em Andika").catch(() => {});
+  CAMBIOS = await (await fetch("data/cambios.json")).json().catch(() => []);
   render();
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  iniciarActualizaciones();
 })();

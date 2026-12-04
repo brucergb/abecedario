@@ -207,3 +207,14 @@ button:disabled { cursor: default; }
 @keyframes pista { 50% { transform: scale(1.1); } }
 .juego:has(.casillas) { gap: 16px; }
 .juego:has(.casillas) .tarjeta-dibujo img { width: clamp(110px, 32vw, 170px); height: clamp(110px, 32vw, 170px); }
+
+/* zona de papás: versión y novedades */
+.papas .version .estado { color: var(--suave); font-weight: 400; }
+.papas h3 { margin: 14px 0 4px; font-size: 1.1rem; color: var(--morado); }
+.novedades { margin: 4px 0; padding-left: 0; list-style: none; font-weight: 400; }
+.novedades > li { padding: 8px 10px; border-radius: 10px; margin: 4px 0; }
+.novedades > li.nuevo { background: #fff6d6; }
+.novedades ul { margin: 4px 0 0; padding-left: 22px; color: var(--suave); }
+.novedades .etiqueta { background: var(--morado); color: #fff; font-size: .8rem; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
+.papas details summary { cursor: pointer; color: var(--morado); margin-top: 8px; }
+.version-app { font-size: .85rem; margin-top: 18px; opacity: .7; }

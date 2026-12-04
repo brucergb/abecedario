@@ -38,7 +38,9 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
   sale un aviso; así los niños no entran por accidente). Ahí se elige qué letras
   practica (botones rápidos: Vocales, Vocales + M P L S, A–M, Todas), si se muestran mayúsculas,
   minúsculas o ambas, y se ve el avance por letra (verde la domina, amarillo va bien, rojo le
-  cuesta). También se edita, reinicia o elimina el perfil.
+  cuesta). También se edita, reinicia o elimina el perfil. Arriba está la **versión** de la app,
+  el botón **Buscar actualización** y las **novedades** (lo que salió desde la última visita se
+  marca "¡Nuevo!"). Historial completo en [`CHANGELOG.md`](CHANGELOG.md).
 
 El avance se guarda en el navegador de cada dispositivo (`localStorage`); no hay servidor ni cuentas.
 
@@ -51,9 +53,11 @@ data/frases.json              frases habladas (felicitaciones, instrucciones)
 data/trazos.json              orden y dirección de los trazos de cada letra (ver abajo)
 data/sonidos.json             de dónde salió cada efecto de sonido (audio/fx_<letra>.mp3)
 data/palabras.json            palabras del juego "Arma la palabra" (sílabas e imagen)
+data/cambios.json             versiones y novedades (la primera es la versión actual)
+CHANGELOG.md                  se genera de data/cambios.json (no editar a mano)
 audio/*.mp3                   voz pregenerada (≈2.4 MB)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
-sw.js, precache.json          service worker (offline) · manifest.webmanifest, icons/
+sw.js, precache.json          service worker (offline y actualizaciones) · manifest.webmanifest, icons/
 tools/                        scripts para regenerar audio, íconos y la lista offline
 ```
 
@@ -169,13 +173,35 @@ Abrir <http://localhost:8791>. Los puertos 8080, 8765 y 8766 ya los usan otras c
 
 ## Publicar en GitHub Pages
 
-1. Después de cualquier cambio corre `tools\precache.py`: actualiza `precache.json` y la versión
-   en `sw.js`, para que los teléfonos descarguen lo nuevo. Si no lo corres, se quedan con la
-   versión vieja guardada.
-2. Commit y push a `main`.
-3. Una sola vez: en el repo, Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
+1. Si el cambio lo van a notar los papás, agrega una entrada **al inicio** de `data/cambios.json`
+   con la versión siguiente (1.0 → 1.1), la fecha y las novedades en lenguaje sencillo.
+2. Corre `tools\precache.py`: actualiza `precache.json` (lista de archivos con su hash), la
+   versión en `sw.js` y `CHANGELOG.md`. Si no lo corres, los teléfonos no se enteran del cambio.
+3. Commit y push a `main`.
+4. Una sola vez: en el repo, Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
    O por CLI: `gh api repos/brucergb/abecedario/pages -X POST -f "source[branch]=main" -f "source[path]=/"`.
-4. Queda en `https://brucergb.github.io/abecedario/`.
+5. Queda en `https://brucergb.github.io/abecedario/`.
+
+### Cómo llegan las actualizaciones a los teléfonos
+
+No hay que hacer nada: la app busca versión nueva al abrirse, cada vez que vuelve al frente y
+cada 30 min. La baja en segundo plano y se aplica (recarga la página) cuando el niño está en el
+menú o en la pantalla de perfiles, nunca a media actividad. En la zona de papás se puede forzar
+con **Buscar actualización** y ahí se ve qué versión tiene.
+
+Detalles (`sw.js`):
+- Solo se bajan los archivos cuyo hash cambió; los demás se copian de la versión anterior. Un
+  cambio de un par de audios pesa unos KB, no los 4 MB de toda la app.
+- Se piden con `?v=<hash>` y `cache: "no-store"`: GitHub Pages deja que el navegador guarde cada
+  archivo 10 min, y sin esto la versión nueva podía quedar con archivos viejos.
+- Si la descarga se corta (cerraron la app, sin señal), la siguiente vez sigue donde se quedó, y
+  mientras tanto se queda la versión anterior completa.
+- Al terminar, la versión nueva se activa sola (`skipWaiting`) y la app espera una pantalla segura
+  para recargar. Se probó dejarla "en espera" y activarla con un mensaje desde la app, pero en
+  Chrome a veces `skipWaiting()` se quedaba colgado y la versión nueva nunca entraba.
+
+Para revisar qué versión tiene un teléfono: zona de papás, o el texto pequeño "Versión X" en la
+pantalla de perfiles.
 
 ### Instalar en el teléfono (Infinix, Chrome)
 
@@ -201,7 +227,7 @@ Hecho: flechas de orden de trazo en "Pinta la letra"; correcciones de Adri (ñe/
 sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado y validación por
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
 juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
-(además de gue/gui, como la C con ce/ci).
+(además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0).
 
 
 - [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro
