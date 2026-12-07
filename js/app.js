@@ -5,9 +5,19 @@ import { dibujarGlifo, medirGlifo, capaTrazos, animarTrazos } from "./trazos.js"
 
 const VOCALES = new Set(["a", "e", "i", "o", "u"]);
 const AVATARES = ["1F981", "1F43C", "1F984", "1F996", "1F98A", "1F430", "1F42F", "1F428"];
-const STICKERS = ["1F984", "1F680", "1F996", "1F308", "1F98B", "1F42C", "1F681", "1F692", "1F3A8", "26BD",
-  "1F369", "1F427", "1F98A", "1F419", "1F995", "1F6F8", "1F3B8", "1F41E", "1F31F", "1F3C6"];
+// Álbum: stickers por colecciones (dibujos de OpenMoji en img/). Se llenan en orden: la siguiente
+// colección se descubre al completar la actual. Solo se agregan al final (los perfiles guardan los códigos).
+const COLECCIONES = [
+  { nombre: "Animales", stickers: ["1F98B", "1F42C", "1F427", "1F98A", "1F419", "1F41E", "1F981", "1F43C", "1F418", "1F992", "1F422", "1F433"] },
+  { nombre: "Dinosaurios y fantasía", stickers: ["1F996", "1F995", "1F984", "1F409", "1F432", "1F40A", "1F98E", "1F40D", "1F47E", "1F916", "1F47D", "1F9DA"] },
+  { nombre: "Vehículos", stickers: ["1F681", "1F692", "1F697", "1F68C", "1F693", "1F691", "1F69C", "1F682", "2708", "26F5", "1F6B2", "1F3CE"] },
+  { nombre: "Espacio y cielo", stickers: ["1F680", "1F6F8", "1F308", "1F31F", "1F319", "2600", "1FA90", "1F30D", "2604", "1F320", "1F9D1-200D-1F680", "1F52D"] },
+  { nombre: "Comida", stickers: ["1F369", "1F355", "1F354", "1F366", "1F36D", "1F382", "1F36A", "1F353", "1F349", "1F34C", "1F32E", "1F9C1"] },
+  { nombre: "Juegos y música", stickers: ["26BD", "1F3B8", "1F3A8", "1F3C6", "1F3C0", "26BE", "1F941", "1F3BA", "1FA81", "1F3A0", "1F388", "1F9F8"] },
+];
+const STICKERS = COLECCIONES.flatMap((c) => c.stickers);
 const ESTRELLAS_POR_STICKER = 10;
+const SILUETAS_AL_FALTAR = 3; // las siluetas de una colección aparecen cuando le faltan estas o menos
 
 const JUEGOS = {
   donde:   { nombre: "¿Dónde está?",      icono: "1F442", rondas: 8 },
@@ -179,7 +189,7 @@ function barra({ volver = "menu", centro = null, derecha = null } = {}) {
       img(volver === "menu" ? "1F3E0" : "2B05")),
     h("div", { class: "esp" }, centro),
     derecha,
-    p && h("div", { class: "contador", id: "contador" }, img("2B50"), h("span", {}, p.estrellas)));
+    p && contador(p));
 }
 function mantener(el, ms, fn, pista) {
   let t, t0 = 0;
@@ -263,7 +273,7 @@ function vistaMenu(app) {
       h("span", { class: "nombre-perfil" }, p.nombre), h("div", { class: "esp" }),
       h("button", { class: "ico", "aria-label": "Álbum", onclick: () => ir("album") }, img("1F3C6")),
       ajustes,
-      h("div", { class: "contador", id: "contador" }, img("2B50"), h("span", {}, p.estrellas))),
+      contador(p)),
     h("div", { class: "menu" },
       h("button", { class: "mosaico grande", onclick: () => { ir("abc", "i_abc"); } }, img("1F524"), "Abecedario"),
       Object.entries(JUEGOS).map(([k, j]) => h("button", { class: "mosaico", onclick: () => ir("juego/" + k) }, img(j.icono), j.nombre))));
@@ -308,12 +318,56 @@ function vistaLetra(app, id) {
 
 function vistaAlbum(app) {
   const p = perfil();
-  const faltan = ESTRELLAS_POR_STICKER - (p.estrellas % ESTRELLAS_POR_STICKER);
-  app.append(barra(), h("p", { class: "nota" }, `Cada ${ESTRELLAS_POR_STICKER} estrellas ganas un sticker. Te faltan ${faltan}.`),
-    h("div", { class: "album" }, STICKERS.map((s) => h("div", { class: p.stickers.includes(s) ? "" : "bloq" }, img(s)))));
+  const tengo = new Set(p.stickers);
+  const pend = sobresPendientes(p);
+  const actual = coleccionActual(p);
+  let aviso;
+  if (pend) {
+    aviso = h("div", { class: "aviso-sobre" }, img("1F381", "sacude"),
+      h("span", {}, pend > 1 ? `¡Tienes ${pend} sobres sorpresa!` : "¡Tienes un sobre sorpresa!",
+        h("small", {}, "Termina un juego para abrirlo.")));
+  } else if (actual) {
+    const llevo = p.estrellas % ESTRELLAS_POR_STICKER;
+    aviso = h("div", { class: "aviso-sobre" }, img("2B50"),
+      h("span", {}, `Próximo sobre: ${llevo} de ${ESTRELLAS_POR_STICKER}`,
+        h("div", { class: "barrita" }, h("i", { style: `width:${llevo * 100 / ESTRELLAS_POR_STICKER}%` }))));
+  } else {
+    aviso = h("div", { class: "aviso-sobre" }, img("1F3C6"), h("span", {}, "¡Completaste todo el álbum!"));
+  }
+  const secciones = [];
+  let porDescubrir = 0;
+  for (const c of COLECCIONES) {
+    const n = c.stickers.filter((s) => tengo.has(s)).length;
+    if (!n && c !== actual) { porDescubrir++; continue; }
+    const completa = n === c.stickers.length;
+    // las siluetas de lo que falta solo aparecen cuando ya casi se completa
+    const siluetas = c.stickers.length - n <= SILUETAS_AL_FALTAR;
+    secciones.push(h("section", { class: "coleccion" + (completa ? " completa" : "") },
+      h("h2", {}, completa && img("1F3C6"), c.nombre, h("small", {}, `${n} de ${c.stickers.length}`)),
+      h("div", { class: "album" },
+        c.stickers.filter((s) => tengo.has(s) || siluetas).map((s) => h("div", { class: tengo.has(s) ? "" : "bloq" }, img(s))),
+        c === actual && !siluetas && h("div", { class: "misterio" }, "?"))));
+  }
+  app.append(barra(), aviso, ...secciones);
+  if (porDescubrir > 0) app.append(h("p", { class: "nota" }, porDescubrir > 1 ? `Hay ${porDescubrir} colecciones más por descubrir…` : "Hay una colección más por descubrir…"));
 }
 
 // ---------------------------------------------------------------- recompensas
+// Cada ESTRELLAS_POR_STICKER estrellas se gana un sobre sorpresa; se abre al TERMINAR una
+// actividad (si saliera a media actividad, Said se saldría del juego para ir a verlo).
+// Los sobres pendientes no se guardan: son los stickers merecidos menos los que ya tiene.
+const sobresPendientes = (p) =>
+  Math.max(0, Math.min(STICKERS.length, Math.floor(p.estrellas / ESTRELLAS_POR_STICKER)) - p.stickers.length);
+// La colección que se está llenando: la primera empezada e incompleta; si no hay, la siguiente nueva.
+function coleccionActual(p) {
+  const tiene = (c) => c.stickers.filter((s) => p.stickers.includes(s)).length;
+  return COLECCIONES.find((c) => tiene(c) > 0 && tiene(c) < c.stickers.length)
+    ?? COLECCIONES.find((c) => tiene(c) === 0) ?? null;
+}
+function contador(p) {
+  return h("div", { class: "contador", id: "contador" }, img("2B50"), h("span", {}, p.estrellas),
+    sobresPendientes(p) > 0 && img("1F381", "sobre-mini"));
+}
 function volarEstrella(desde) {
   const destino = $("#contador");
   if (!desde || !destino) return;
@@ -328,15 +382,14 @@ function volarEstrella(desde) {
 function sumarEstrellas(n) {
   const p = perfil();
   p.estrellas += n;
-  let nuevo = null;
-  const merecidos = Math.min(STICKERS.length, Math.floor(p.estrellas / ESTRELLAS_POR_STICKER));
-  if (p.stickers.length < merecidos) {
-    nuevo = azar(STICKERS.filter((s) => !p.stickers.includes(s)));
-    p.stickers.push(nuevo);
-  }
   guardar();
-  setTimeout(() => { const c = $("#contador span"); if (c) c.textContent = p.estrellas; }, 650);
-  return nuevo;
+  setTimeout(() => {
+    const c = $("#contador");
+    if (!c) return;
+    $("span", c).textContent = p.estrellas;
+    // ganó un sobre: aparece junto a las estrellas, sin interrumpir el juego
+    if (sobresPendientes(p) > 0 && !$(".sobre-mini", c)) c.append(img("1F381", "sobre-mini nuevo"));
+  }, 650);
 }
 function confeti(n = 40) {
   const colores = ["#e0364a", "#2364d2", "#2ba84a", "#ffb400", "#6c4ce0", "#ff6fb5"];
@@ -346,15 +399,48 @@ function confeti(n = 40) {
     setTimeout(() => c.remove(), 4000);
   }
 }
-async function mostrarSticker(code) {
+// Pantalla de "¡Terminaste!": abre uno por uno los sobres pendientes (hay que tocarlos).
+async function abrirSobres() {
   const g = gen;
-  const pop = h("div", { class: "popup" }, h("div", {}, img(code), "¡Sticker nuevo!"));
-  document.body.append(pop);
-  confeti();
-  await play("sticker");
-  if (g !== gen) return;
-  await new Promise((r) => { pop.addEventListener("click", r); setTimeout(r, 2500); });
-  pop.remove();
+  const toque = (el) => new Promise((r) => el.addEventListener("click", r, { once: true }));
+  // se cierra al tocarlo, o solo después de la voz y una pausa
+  const mostrar = (el, voz, ms) => Promise.race([toque(el), play(voz).then(() => sleep(ms))]);
+  while (g === gen && sobresPendientes(perfil()) > 0) {
+    const sobre = img("1F381", "sacude");
+    const pop = h("div", { class: "popup" }, h("div", { class: "sobre" }, sobre, "¡Sobre sorpresa!", h("small", {}, "Tócalo para abrirlo")));
+    document.body.append(pop);
+    play("sobre");
+    await toque(pop);
+    if (g !== gen) return;
+    callar();
+    sobre.className = "abriendo";
+    await sleep(350);
+    if (g !== gen) return;
+    const { code, completa } = darSticker();
+    pop.replaceChildren(h("div", {}, img(code), "¡Sticker nuevo!"));
+    confeti();
+    await mostrar(pop, "sticker", 2500);
+    callar();
+    pop.remove();
+    if (completa && g === gen) {
+      const pop2 = h("div", { class: "popup" }, h("div", {}, img("1F3C6"), "¡Completaste la colección!", h("small", {}, completa.nombre)));
+      document.body.append(pop2);
+      confeti(90);
+      await mostrar(pop2, "coleccion", 3000);
+      callar();
+      pop2.remove();
+    }
+  }
+  $("#contador .sobre-mini")?.remove();
+}
+function darSticker() {
+  const p = perfil();
+  const c = coleccionActual(p);
+  const faltan = c.stickers.filter((s) => !p.stickers.includes(s));
+  const code = azar(faltan);
+  p.stickers.push(code);
+  guardar();
+  return { code, completa: faltan.length === 1 ? c : null };
 }
 
 // ---------------------------------------------------------------- motor de juegos
@@ -396,8 +482,7 @@ async function vistaJuego(app, tipo, param) {
   };
   async function terminar(n) {
     estrellasPartida += n;
-    const sticker = sumarEstrellas(n);
-    if (sticker) await mostrarSticker(sticker);
+    sumarEstrellas(n);
     if (vivo()) await siguiente();
   }
   async function siguiente() {
@@ -416,6 +501,7 @@ async function vistaJuego(app, tipo, param) {
     repetir = null;
     confeti();
     await play("fin");
+    if (vivo()) await abrirSobres();
   }
   await play("i_" + tipo);
   if (vivo()) await siguiente();

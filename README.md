@@ -31,7 +31,14 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
      con palabras de 2 sílabas (mamá, casa, luna…); después de **5 seguidas sin error** también
      salen de 3 (zapato, pelota, conejo…). Solo usa palabras con las letras activas en la zona de
      papás (si no alcanzan, las que tengan menos letras nuevas).
-- **Recompensas**: una estrella por ronda y un sticker nuevo cada 10 estrellas (álbum con el trofeo).
+- **Recompensas**: una estrella por ronda; cada 10 estrellas se gana un **sobre sorpresa** (aparece junto a las
+  estrellas) que se abre al **terminar** la actividad, nunca a media ronda: si saliera en medio, Said dejaba el juego
+  para ir a ver su sticker. Si se sale sin terminar, el sobre espera a la siguiente actividad terminada.
+  Álbum (botón del trofeo): 72 stickers en 6 colecciones (`COLECCIONES` en `js/app.js`) que se llenan en orden.
+  Solo se ven las colecciones empezadas; las siluetas de lo que falta aparecen cuando quedan 3 o menos, y la
+  siguiente colección es sorpresa. Los sobres pendientes no se guardan aparte: son
+  `estrellas / 10 − stickers que tiene`. Para agregar stickers, añade otra colección **al final** (los perfiles
+  guardan los códigos) y baja los SVG de OpenMoji a `img/`.
 - **Perfiles** por niño, con su avatar, estrellas y avance. Los juegos preguntan más las letras en
   las que se equivoca.
 - **Zona de papás**: en el menú, **mantén presionado el engrane ~1.5 s** (con un toque corto solo
@@ -229,12 +236,13 @@ sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
 juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
 (además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0); novedades en una hoja
-que se abre tocando la versión (1.1).
+que se abre tocando la versión (1.1); sobres sorpresa al terminar y álbum de 72 stickers en colecciones (1.2).
 
 
 - [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)
+- [ ] ⏫ Probar voces de ElevenLabs (muestras lado a lado con Dalia) antes de publicar en Play Store
 - [ ] 🔽 Grabar las palabras con la voz de papá/mamá
 - [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)

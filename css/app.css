@@ -164,6 +164,18 @@ button:disabled { cursor: default; }
 .album div { aspect-ratio: 1; background: #fff; border-radius: var(--radio); display: grid; place-items: center; padding: 12px; box-shadow: var(--sombra); }
 .album img { width: 100%; height: 100%; }
 .album .bloq img { filter: brightness(0); opacity: .12; }
+.album .misterio { font-size: 3.4rem; color: #c9bdf2; border: 4px dashed #c9bdf2; box-shadow: none; background: transparent; }
+.coleccion { margin-bottom: 22px; }
+.coleccion h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.4rem; color: var(--morado); }
+.coleccion h2 img { width: 34px; height: 34px; }
+.coleccion h2 small { margin-left: auto; font-size: 1rem; font-weight: 400; color: var(--suave); }
+.aviso-sobre { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: var(--radio); padding: 12px 16px;
+  box-shadow: var(--sombra); margin-bottom: 18px; font-size: 1.3rem; }
+.aviso-sobre > img { width: 60px; height: 60px; flex: none; }
+.aviso-sobre > span { flex: 1; }
+.aviso-sobre small { display: block; font-size: 1rem; font-weight: 400; color: var(--suave); }
+.barrita { height: 14px; border-radius: 99px; background: #eee8fb; margin-top: 6px; overflow: hidden; }
+.barrita i { display: block; height: 100%; background: #ffb400; border-radius: 99px; }
 
 /* ---------- papás ---------- */
 .papas { display: grid; gap: 18px; }
@@ -185,6 +197,15 @@ button:disabled { cursor: default; }
 .popup { position: fixed; inset: 0; background: rgba(45, 34, 80, .55); display: grid; place-items: center; z-index: 40; animation: aparecer .25s; }
 .popup > div { background: #fff; border-radius: 30px; padding: 26px 34px; text-align: center; font-size: 1.8rem; }
 .popup img { width: 180px; height: 180px; display: block; margin: 0 auto 10px; animation: brinco 1s infinite; }
+.popup small { display: block; font-size: 1.1rem; font-weight: 400; color: var(--suave); }
+.popup .sobre { cursor: pointer; }
+/* sobre sorpresa: se sacude esperando el toque y "explota" al abrirse */
+img.sacude { animation: menear 1.2s infinite; }
+@keyframes menear { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-12deg) scale(1.05); } 20%, 40% { transform: rotate(12deg) scale(1.05); } }
+.popup img.abriendo { animation: abrir .35s forwards; }
+@keyframes abrir { to { transform: scale(1.6); opacity: 0; } }
+.contador .sobre-mini { width: 34px; height: 34px; margin-left: 4px; }
+.contador .sobre-mini.nuevo { animation: menear 1.2s 3; }
 @keyframes aparecer { from { opacity: 0; } }
 .confeti { position: fixed; top: -20px; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: caer linear forwards; }
 @keyframes caer { to { transform: translateY(110vh) rotate(720deg); } }

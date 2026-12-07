@@ -2,6 +2,12 @@
 
 Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
 
+## 1.2 · 2026-12-07
+
+- Los stickers ya no aparecen a media actividad: cada 10 estrellas se gana un sobre sorpresa que se abre al terminar la actividad.
+- 72 stickers en 6 colecciones (animales, dinosaurios y fantasía, vehículos, espacio, comida, juegos y música). Las que ya tenía se conservan.
+- El álbum ya no muestra todas las siluetas: aparecen cuando faltan 3 o menos para completar una colección, y la siguiente colección es sorpresa.
+
 ## 1.1 · 2026-12-04
 
 - La zona de papás queda solo con la configuración. La versión está arriba al centro: al tocarla se ven las novedades y se puede buscar actualización. Un punto rojo avisa cuando hay novedades sin ver.
