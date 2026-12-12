@@ -1,5 +1,5 @@
 {
-"version": "5e60600f17",
+"version": "cf8711a0c9",
 "app": "1.2",
 "archivos": {
 "./": "a5af757915d0",
@@ -530,7 +530,7 @@
 "img/2B05.svg": "64b8422ea3ef",
 "img/2B50.svg": "0927c3818e30",
 "index.html": "a5af757915d0",
-"js/app.js": "3d27adc6b6ae",
+"js/app.js": "94fa402c64b9",
 "js/trazos.js": "f343470833b0",
 "manifest.webmanifest": "3a9bd1ab8d89"
 }

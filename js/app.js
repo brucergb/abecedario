@@ -921,9 +921,11 @@ async function buscarActualizacion() {
 function iniciarActualizaciones() {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
   const sw = navigator.serviceWorker;
-  const habiaVersion = !!sw.controller; // la primera instalación no recarga
+  // La primera vez que un service worker toma el control (instalación inicial) no hace falta recargar;
+  // las versiones siguientes sí se aplican, aunque la app siga abierta desde la instalación.
+  let controlaba = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
-    if (!habiaVersion) return;
+    if (!controlaba) { controlaba = true; act.estado = ""; pintarAct(); return; }
     act.lista = true; act.estado = "lista"; pintarAct(); aplicarSiSeguro();
   });
   sw.addEventListener("message", (e) => {
