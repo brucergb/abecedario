@@ -4,4 +4,4 @@ tools/voces/
 muestras/
 _icono.html
 node_modules/
-coverage/
+lcov.info

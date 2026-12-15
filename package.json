@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint . && html-validate index.html tools/*.html",
     "test": "node --test tests/logica.test.mjs",
-    "cobertura": "node --test --experimental-test-coverage --test-coverage-include=js/logica.js --test-coverage-lines=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/logica.test.mjs",
+    "cobertura": "node --test --experimental-test-coverage --test-coverage-include=js/logica.js --test-coverage-lines=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info tests/logica.test.mjs",
     "humo": "node --test --test-concurrency=1 tests/humo.test.mjs"
   },
   "devDependencies": {
