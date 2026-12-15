@@ -20,7 +20,7 @@ small { color: #777; max-width: 180px; overflow: hidden; text-overflow: ellipsis
 <p>▶ reproduce el candidato. 🗣 reproduce "be de ballena" + el sonido elegido, como en la app.
 "Ninguno" deja la palabra sin efecto. Al final copia el texto de abajo.</p>
 <div id="lista"></div>
-<p><textarea id="salida" readonly></textarea><br><button id="copiar">Copiar elección</button></p>
+<p><textarea id="salida" readonly></textarea><br><button type="button" id="copiar">Copiar elección</button></p>
 <script type="module">
 const datos = await (await fetch("../muestras/sonidos/candidatos.json")).json();
 const letras = await (await fetch("../data/letras.json")).json();

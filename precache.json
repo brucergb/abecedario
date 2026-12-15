@@ -1,5 +1,5 @@
 {
-"version": "cf8711a0c9",
+"version": "eebd75ebfb",
 "app": "1.2",
 "archivos": {
 "./": "a5af757915d0",
@@ -363,13 +363,13 @@
 "audio/w_vaca.mp3": "4ecfd8f3b601",
 "audio/w_vela.mp3": "fbafa1e31375",
 "audio/w_zapato.mp3": "f6cb208b867e",
-"css/app.css": "05983ab8429b",
-"data/cambios.json": "bca35ac21fdd",
+"css/app.css": "00a066486109",
+"data/cambios.json": "44c05f704959",
 "data/frases.json": "f5b46ab9dbbe",
 "data/letras.json": "e384fa76d642",
 "data/palabras.json": "06a5ec3e5319",
-"data/sonidos.json": "c8ffb59e8b9a",
-"data/trazos.json": "c9de4f8488e7",
+"data/sonidos.json": "938126ec214e",
+"data/trazos.json": "8f29ea086eed",
 "fonts/andika-400.woff2": "dd6bb7266c94",
 "fonts/andika-700.woff2": "61c90acb5f96",
 "icons/icon-192.png": "531d8f28a52f",
@@ -530,7 +530,7 @@
 "img/2B05.svg": "64b8422ea3ef",
 "img/2B50.svg": "0927c3818e30",
 "index.html": "a5af757915d0",
-"js/app.js": "94fa402c64b9",
+"js/app.js": "4a7d85329dc6",
 "js/trazos.js": "f343470833b0",
 "manifest.webmanifest": "3a9bd1ab8d89"
 }

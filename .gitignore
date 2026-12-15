@@ -3,3 +3,4 @@ __pycache__/
 tools/voces/
 muestras/
 _icono.html
+node_modules/

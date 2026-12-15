@@ -124,7 +124,7 @@ document.addEventListener("pointerdown", () => {
   audio.play().then(() => { if (audio.muted) { audio.pause(); audio.muted = false; } }).catch(() => {});
 }, { capture: true });
 function callar() {
-  if (fuente) { fuente.onended = null; try { fuente.stop(); } catch {} fuente = null; }
+  if (fuente) { fuente.onended = null; try { fuente.stop(); } catch { /* ya estaba detenida */ } fuente = null; }
   if (audio) { audio.pause(); audio.muted = false; }
   if (pendiente) { const p = pendiente; pendiente = null; p(false); }
 }

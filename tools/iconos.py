@@ -3,6 +3,7 @@ Usa Playwright con el Edge instalado en Windows (no descarga navegadores).
     .\.venv\Scripts\python.exe tools\iconos.py
 """
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent

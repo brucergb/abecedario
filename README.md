@@ -185,10 +185,15 @@ Abrir <http://localhost:8791>. Los puertos 8080, 8765 y 8766 ya los usan otras c
    con la versión siguiente (1.0 → 1.1), la fecha y las novedades en lenguaje sencillo.
 2. Corre `tools\precache.py`: actualiza `precache.json` (lista de archivos con su hash), la
    versión en `sw.js` y `CHANGELOG.md`. Si no lo corres, los teléfonos no se enteran del cambio.
-3. Commit y push a `main`.
-4. Una sola vez: en el repo, Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
-   O por CLI: `gh api repos/brucergb/abecedario/pages -X POST -f "source[branch]=main" -f "source[path]=/"`.
-5. Queda en `https://brucergb.github.io/abecedario/`.
+3. Antes del commit, revisa el lint: `npm run lint` (la primera vez, `npm ci`).
+4. Commit y push a `main`. El CI (`.github/workflows/ci.yml`) revisa JS, HTML, `tools/` y que
+   `precache.py` esté al día, y **solo si todo pasa** publica en Pages. Se publican solo los archivos
+   de la app (sin `tools/`, `muestras/` ni la configuración de lint).
+5. Queda en `https://brucergb.github.io/abecedario/` (atajo: `https://brucers.dev/abecedario`).
+6. Opcional, Sonar (Git Bash): `bash C:/Repo/ci-plantillas/tools/sonar-publico.sh abecedario`.
+
+Pages está configurado para publicar desde Actions (Settings → Pages → *GitHub Actions*), no desde la
+rama: un push que no pasa el CI no llega a los teléfonos.
 
 ### Cómo llegan las actualizaciones a los teléfonos
 
@@ -218,6 +223,20 @@ pantalla de perfiles.
 3. Ábrela una vez con internet; después funciona sin conexión (también en la iglesia).
 
 En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcciones.
+
+## CI/CD
+
+Copia de las plantillas de [ci-plantillas](https://github.com/brucergb/ci-plantillas) (privado; un repo
+público no puede llamarlas):
+
+- **web**: ESLint (`eslint.config.mjs`, reglas recomendadas) y html-validate (`.htmlvalidate.json`). Las
+  versiones están fijadas en `package-lock.json`; la app no usa npm, son solo herramientas.
+- **python**: ruff 0.17.7 en `tools/` y la comprobación de `precache.py`: si se te olvidó correrlo, falla.
+  El hash de los archivos de texto se calcula con fin de línea LF, como los publica Pages, para que dé lo
+  mismo en Windows y en el CI.
+- **seguridad**: Trivy (dependencias de npm, secretos, malas configuraciones).
+- **publicar**: GitHub Pages, solo desde `main` y solo si lo anterior pasa.
+- **SonarQube**: a mano desde el OMV (ver paso 6 de *Publicar*); el runner de casa no atiende repos públicos.
 
 ## Créditos y licencias
 

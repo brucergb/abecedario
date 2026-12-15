@@ -18,12 +18,22 @@ INCLUIR = ["index.html", "manifest.webmanifest", "css/*.css", "js/*.js", "data/*
            "fonts/*.woff2", "img/*.svg", "icons/*.png", "audio/*.mp3"]
 
 
+TEXTO = {".html", ".css", ".js", ".json", ".webmanifest", ".svg"}
+
+
 def hash_de(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()[:12]
 
 
+def contenido(p: Path) -> bytes:
+    """Bytes del archivo tal como los publica GitHub Pages: los de texto con fin de línea LF, aunque en
+    Windows git los deje con CRLF. Así el hash es el mismo en la PC y en el CI (que comprueba que se corrió)."""
+    b = p.read_bytes()
+    return b.replace(b"\r\n", b"\n") if p.suffix in TEXTO else b
+
+
 archivos = sorted({p for patron in INCLUIR for p in RAIZ.glob(patron)})
-hashes = {p.relative_to(RAIZ).as_posix(): hash_de(p.read_bytes()) for p in archivos}
+hashes = {p.relative_to(RAIZ).as_posix(): hash_de(contenido(p)) for p in archivos}
 hashes = {"./": hashes["index.html"], **hashes}  # la página de inicio se pide como "./"
 version = hash_de(json.dumps(hashes, sort_keys=True).encode())[:10]
 

@@ -95,7 +95,8 @@ def sonoridad_max(ruta: Path) -> float:
     """Sonoridad momentánea máxima (ventana de 400 ms, EBU R128). A diferencia de la integrada,
     sirve también para sonidos muy cortos (un ladrido, un pop)."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-v", "verbose", "-i", str(ruta), "-af", "apad=pad_dur=0.5,ebur128",
-                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       check=False)
     ms = [float(m) for m in re.findall(r"M:\s*(-?[\d.]+)", r.stderr)]
     return max(ms) if ms else -70.0
 
