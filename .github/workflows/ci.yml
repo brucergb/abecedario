@@ -77,6 +77,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      actions: read   # deploy-pages busca el artefacto por la API; sin esto falla al primer intento
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
