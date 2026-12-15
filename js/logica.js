@@ -57,7 +57,8 @@ export function anotar(p, id, ok) {
   if (ok) s.ok++; else s.mal++;
 }
 // Peso al elegir una letra: más a las que se equivoca, menos a las que ya domina (nunca menos de 0.4).
-export const pesoLetra = (s = { ok: 0, mal: 0 }) => Math.max(0.4, 1 + s.mal * 1.5 - s.ok * 0.25);
+const SIN_DATOS = Object.freeze({ ok: 0, mal: 0 });
+export const pesoLetra = (s = SIN_DATOS) => Math.max(0.4, 1 + s.mal * 1.5 - s.ok * 0.25);
 // No repite la letra anterior (si hay de dónde escoger).
 export function elegirLetra(pool, stats, ultima = null, rnd = Math.random) {
   const candidatos = pool.length > 1 ? pool.filter((l) => l !== ultima) : pool;
@@ -74,7 +75,7 @@ export function distractores(n, excluir, pool, letras, rnd = Math.random) {
 // Estrella en la cuadrícula del abecedario.
 export const dominada = (s) => !!s && s.ok >= 5 && s.ok > s.mal * 3;
 // Avance por letra en la zona de papás.
-export function avanceLetra(s = { ok: 0, mal: 0 }) {
+export function avanceLetra(s = SIN_DATOS) {
   const tot = s.ok + s.mal;
   if (!tot) return { clase: "", texto: "sin datos" };
   const pct = Math.round(100 * s.ok / tot);
