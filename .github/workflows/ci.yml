@@ -31,6 +31,22 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
 
+  pruebas:
+    name: Pruebas (lógica y navegador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Lógica pura (falla con menos de 80 % de cobertura en js/logica.js)
+        run: npm run cobertura
+      - name: Prueba de humo en Chrome (el que ya trae el runner)
+        run: npm run humo
+
   python:
     name: Lint de tools/ y precache al día
     runs-on: ubuntu-latest
@@ -70,7 +86,7 @@ jobs:
 
   publicar:
     name: Publicar en GitHub Pages
-    needs: [web, python, seguridad]
+    needs: [web, pruebas, python, seguridad]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

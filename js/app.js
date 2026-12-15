@@ -1,23 +1,16 @@
 import { dibujarGlifo, medirGlifo, capaTrazos, animarTrazos } from "./trazos.js";
+import {
+  COLECCIONES, ESTRELLAS_POR_STICKER, azar, barajar, slug, esVocal, crearPerfil, migrarPerfil, letrasActivas, casoDe,
+  alternarActiva, anotar as anotarEn, elegirLetra as elegirEntre, distractores as distractoresDe, dominada, avanceLetra,
+  indiceMarca, sobresPendientes, estrellasHaciaSobre, coleccionActual, darSticker as darStickerA, vistaColeccion,
+  secuenciaOrden, conSilabas, rondaSilabas, audioSilaba, elegirPalabra, registrarPalabra, medirPintura, veredictoPintura,
+  trazosPintados, partesRuta, pantallaSegura, esNueva as esNuevaDesde,
+} from "./logica.js";
 
 // Abecedario didáctico — PWA estática sin dependencias.
 // Rutas por hash: #/ perfiles · #/menu · #/abc · #/letra/<id> · #/juego/<tipo>[/<id>] · #/album · #/papas
 
-const VOCALES = new Set(["a", "e", "i", "o", "u"]);
 const AVATARES = ["1F981", "1F43C", "1F984", "1F996", "1F98A", "1F430", "1F42F", "1F428"];
-// Álbum: stickers por colecciones (dibujos de OpenMoji en img/). Se llenan en orden: la siguiente
-// colección se descubre al completar la actual. Solo se agregan al final (los perfiles guardan los códigos).
-const COLECCIONES = [
-  { nombre: "Animales", stickers: ["1F98B", "1F42C", "1F427", "1F98A", "1F419", "1F41E", "1F981", "1F43C", "1F418", "1F992", "1F422", "1F433"] },
-  { nombre: "Dinosaurios y fantasía", stickers: ["1F996", "1F995", "1F984", "1F409", "1F432", "1F40A", "1F98E", "1F40D", "1F47E", "1F916", "1F47D", "1F9DA"] },
-  { nombre: "Vehículos", stickers: ["1F681", "1F692", "1F697", "1F68C", "1F693", "1F691", "1F69C", "1F682", "2708", "26F5", "1F6B2", "1F3CE"] },
-  { nombre: "Espacio y cielo", stickers: ["1F680", "1F6F8", "1F308", "1F31F", "1F319", "2600", "1FA90", "1F30D", "2604", "1F320", "1F9D1-200D-1F680", "1F52D"] },
-  { nombre: "Comida", stickers: ["1F369", "1F355", "1F354", "1F366", "1F36D", "1F382", "1F36A", "1F353", "1F349", "1F34C", "1F32E", "1F9C1"] },
-  { nombre: "Juegos y música", stickers: ["26BD", "1F3B8", "1F3A8", "1F3C6", "1F3C0", "26BE", "1F941", "1F3BA", "1FA81", "1F3A0", "1F388", "1F9F8"] },
-];
-const STICKERS = COLECCIONES.flatMap((c) => c.stickers);
-const ESTRELLAS_POR_STICKER = 10;
-const SILUETAS_AL_FALTAR = 3; // las siluetas de una colección aparecen cuando le faltan estas o menos
 
 const JUEGOS = {
   donde:   { nombre: "¿Dónde está?",      icono: "1F442", rondas: 8 },
@@ -40,13 +33,6 @@ let POR_ID = {};
 // ---------------------------------------------------------------- utilidades
 const $ = (s, el = document) => el.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const azar = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const barajar = (arr) => {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
-const slug = (s) => s.replace(/ñ/g, "ny").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function h(tag, attrs = {}, ...hijos) {
   const el = document.createElement(tag);
@@ -62,7 +48,6 @@ function h(tag, attrs = {}, ...hijos) {
   return el;
 }
 const img = (code, cls) => h("img", { src: `img/${code}.svg`, alt: "", class: cls, draggable: "false" });
-const esVocal = (l) => VOCALES.has(l.id);
 const claseLetra = (l) => (esVocal(l) ? "v" : "c");
 const spanLetra = (l, caso) => h("span", { class: claseLetra(l) }, caso === "may" ? l.may : l.min);
 
@@ -137,41 +122,21 @@ let perfiles = JSON.parse(localStorage.getItem(K_PERFILES) || "[]");
 const guardar = () => localStorage.setItem(K_PERFILES, JSON.stringify(perfiles));
 const perfil = () => perfiles.find((p) => p.id === localStorage.getItem(K_ACTUAL));
 function nuevoPerfil(nombre, avatar) {
-  const p = { id: Date.now().toString(36), nombre, avatar, estrellas: 0, stickers: [], stats: {},
-    activas: LETRAS.map((l) => l.id), modo: "ambas" };
+  const p = crearPerfil(nombre, avatar, LETRAS);
   perfiles.push(p); guardar();
   return p;
 }
-const activas = () => {
-  const p = perfil();
-  const a = LETRAS.filter((l) => p.activas.includes(l.id));
-  return a.length ? a : LETRAS;
-};
-const caso = () => { const m = perfil().modo; return m === "ambas" ? azar(["may", "min"]) : m; };
+const activas = () => letrasActivas(perfil(), LETRAS);
+const caso = () => casoDe(perfil().modo);
 
 function anotar(l, ok) {
-  const p = perfil();
-  const s = (p.stats[l.id] ||= { ok: 0, mal: 0 });
-  ok ? s.ok++ : s.mal++;
+  anotarEn(perfil(), l.id, ok);
   guardar();
 }
 // Elige una letra dando más peso a las que se equivoca y menos a las que ya domina.
 let ultima = null;
-function elegirLetra(pool) {
-  const st = perfil().stats;
-  const candidatos = pool.length > 1 ? pool.filter((l) => l !== ultima) : pool;
-  const pesos = candidatos.map((l) => {
-    const s = st[l.id] || { ok: 0, mal: 0 };
-    return Math.max(0.4, 1 + s.mal * 1.5 - s.ok * 0.25);
-  });
-  let r = Math.random() * pesos.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < candidatos.length; i++) { r -= pesos[i]; if (r <= 0) return (ultima = candidatos[i]); }
-  return (ultima = candidatos.at(-1));
-}
-function distractores(n, excluir, pool = activas()) {
-  const base = pool.length - excluir.length >= n ? pool : LETRAS;
-  return barajar(base.filter((l) => !excluir.includes(l))).slice(0, n);
-}
+const elegirLetra = (pool) => (ultima = elegirEntre(pool, perfil().stats, ultima));
+const distractores = (n, excluir, pool = activas()) => distractoresDe(n, excluir, pool, LETRAS);
 
 // ---------------------------------------------------------------- navegación
 let gen = 0; // cambia con cada pantalla: el código async viejo se detiene solo
@@ -214,7 +179,7 @@ async function render() {
   gen++;
   callar();
   document.querySelectorAll(".popup,.hoja,.confeti,.estrella-vuela,.globo").forEach((e) => e.remove());
-  const [ruta = "", arg, arg2] = location.hash.replace(/^#\/?/, "").split("/");
+  const [ruta = "", arg, arg2] = partesRuta(location.hash);
   const app = $("#app");
   app.replaceChildren();
   if (!perfil() && ruta !== "") return ir("");
@@ -282,15 +247,14 @@ function vistaMenu(app) {
 function vistaAbc(app) {
   const p = perfil();
   app.append(barra(), h("div", { class: "cuadricula" }, LETRAS.map((l) => {
-    const s = p.stats[l.id];
     return h("button", { class: "ficha" + (p.activas.includes(l.id) ? "" : " off"), "aria-label": l.nombre, onclick: () => ir("letra/" + l.id) },
       h("span", { class: claseLetra(l) }, l.may, l.min),
-      s && s.ok >= 5 && s.ok > s.mal * 3 && img("2B50", "est"));
+      dominada(p.stats[l.id]) && img("2B50", "est"));
   })));
 }
 
 function palabraMarcada(l) {
-  const w = l.palabra, i = w.toLowerCase().indexOf(l.min);
+  const w = l.palabra, i = indiceMarca(l);
   if (i < 0) return w;
   return [w.slice(0, i), h("span", { class: "marca " + claseLetra(l) }, w[i]), w.slice(i + 1)];
 }
@@ -327,7 +291,7 @@ function vistaAlbum(app) {
       h("span", {}, pend > 1 ? `¡Tienes ${pend} sobres sorpresa!` : "¡Tienes un sobre sorpresa!",
         h("small", {}, "Termina un juego para abrirlo.")));
   } else if (actual) {
-    const llevo = p.estrellas % ESTRELLAS_POR_STICKER;
+    const llevo = estrellasHaciaSobre(p.estrellas);
     aviso = h("div", { class: "aviso-sobre" }, img("2B50"),
       h("span", {}, `Próximo sobre: ${llevo} de ${ESTRELLAS_POR_STICKER}`,
         h("div", { class: "barrita" }, h("i", { style: `width:${llevo * 100 / ESTRELLAS_POR_STICKER}%` }))));
@@ -337,16 +301,14 @@ function vistaAlbum(app) {
   const secciones = [];
   let porDescubrir = 0;
   for (const c of COLECCIONES) {
-    const n = c.stickers.filter((s) => tengo.has(s)).length;
-    if (!n && c !== actual) { porDescubrir++; continue; }
-    const completa = n === c.stickers.length;
-    // las siluetas de lo que falta solo aparecen cuando ya casi se completa
-    const siluetas = c.stickers.length - n <= SILUETAS_AL_FALTAR;
+    const v = vistaColeccion(c, tengo, actual);
+    if (!v) { porDescubrir++; continue; }
+    const { n, completa } = v;
     secciones.push(h("section", { class: "coleccion" + (completa ? " completa" : "") },
       h("h2", {}, completa && img("1F3C6"), c.nombre, h("small", {}, `${n} de ${c.stickers.length}`)),
       h("div", { class: "album" },
-        c.stickers.filter((s) => tengo.has(s) || siluetas).map((s) => h("div", { class: tengo.has(s) ? "" : "bloq" }, img(s))),
-        c === actual && !siluetas && h("div", { class: "misterio" }, "?"))));
+        v.visibles.map((s) => h("div", { class: tengo.has(s) ? "" : "bloq" }, img(s))),
+        v.misterio && h("div", { class: "misterio" }, "?"))));
   }
   app.append(barra(), aviso, ...secciones);
   if (porDescubrir > 0) app.append(h("p", { class: "nota" }, porDescubrir > 1 ? `Hay ${porDescubrir} colecciones más por descubrir…` : "Hay una colección más por descubrir…"));
@@ -355,15 +317,6 @@ function vistaAlbum(app) {
 // ---------------------------------------------------------------- recompensas
 // Cada ESTRELLAS_POR_STICKER estrellas se gana un sobre sorpresa; se abre al TERMINAR una
 // actividad (si saliera a media actividad, Said se saldría del juego para ir a verlo).
-// Los sobres pendientes no se guardan: son los stickers merecidos menos los que ya tiene.
-const sobresPendientes = (p) =>
-  Math.max(0, Math.min(STICKERS.length, Math.floor(p.estrellas / ESTRELLAS_POR_STICKER)) - p.stickers.length);
-// La colección que se está llenando: la primera empezada e incompleta; si no hay, la siguiente nueva.
-function coleccionActual(p) {
-  const tiene = (c) => c.stickers.filter((s) => p.stickers.includes(s)).length;
-  return COLECCIONES.find((c) => tiene(c) > 0 && tiene(c) < c.stickers.length)
-    ?? COLECCIONES.find((c) => tiene(c) === 0) ?? null;
-}
 function contador(p) {
   return h("div", { class: "contador", id: "contador" }, img("2B50"), h("span", {}, p.estrellas),
     sobresPendientes(p) > 0 && img("1F381", "sobre-mini"));
@@ -434,13 +387,9 @@ async function abrirSobres() {
   $("#contador .sobre-mini")?.remove();
 }
 function darSticker() {
-  const p = perfil();
-  const c = coleccionActual(p);
-  const faltan = c.stickers.filter((s) => !p.stickers.includes(s));
-  const code = azar(faltan);
-  p.stickers.push(code);
+  const r = darStickerA(perfil());
   guardar();
-  return { code, completa: faltan.length === 1 ? c : null };
+  return r;
 }
 
 // ---------------------------------------------------------------- motor de juegos
@@ -623,17 +572,6 @@ const RONDAS = {
       const L = Number.parseFloat(p.dataset.largo), n = Math.max(1, Math.round(L / (W * 0.04)));
       return Array.from({ length: n + 1 }, (_, k) => p.getPointAtLength(L * k / n));
     }) : [];
-    const trazosHechos = (d) => {
-      const r = Math.round(W * 0.05);
-      const pintado = (x, y) => {
-        for (let dy = -r; dy <= r; dy += 4) for (let dx = -r; dx <= r; dx += 4) {
-          const px = Math.round(x + dx), py = Math.round(y + dy);
-          if (px >= 0 && py >= 0 && px < W && py < W && d[(py * W + px) * 4 + 3] > 0) return true;
-        }
-        return false;
-      };
-      return muestras.every((pts) => pts.filter((q) => pintado(q.x, q.y)).length >= pts.length * 0.75);
-    };
 
     const g = pintura.getContext("2d", { willReadFrequently: true });
     g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = W * 0.065; g.strokeStyle = color;
@@ -650,18 +588,12 @@ const RONDAS = {
       if (!previo || completo) return;
       previo = null;
       const d = g.getImageData(0, 0, W, W).data;
-      let enLetra = 0, cubierto = 0, pintado = 0, fuera = 0;
-      for (let i = 3; i < d.length; i += 16) { // muestrea 1 de cada 4 píxeles
-        const p = d[i] > 0;
-        if (exacta[i] > 128) { enLetra++; if (p) cubierto++; }
-        if (p) { pintado++; if (ancha[i] < 128) fuera++; }
-      }
-      const cobertura = cubierto / enLetra, salida = pintado ? fuera / pintado : 0;
-      if (salida > 0.35 && pintado > enLetra * 0.15) {
+      const veredicto = veredictoPintura(medirPintura(d, exacta, ancha));
+      if (veredicto === "fuera") {
         if (Date.now() - avisoFuera > 5000) { avisoFuera = Date.now(); void play("trazo_fuera"); }
         return;
       }
-      if (cobertura >= 0.6 && trazosHechos(d)) {
+      if (veredicto === "cubierta" && trazosPintados(muestras, d, W)) {
         completo = true;
         flechas?.remove();
         g.clearRect(0, 0, W, W);
@@ -715,9 +647,7 @@ const RONDAS = {
   // Toca las letras en orden alfabético.
   async orden(ctx) {
     const act = activas();
-    let seq;
-    if (act.length <= 6) seq = act.slice(0, 5);
-    else { const i = Math.floor(Math.random() * (LETRAS.length - 3)); seq = LETRAS.slice(i, i + 4); }
+    const seq = secuenciaOrden(act, LETRAS);
     const c = caso();
     let paso = 0;
     const slots = seq.map(() => h("div", { class: "slot" }));
@@ -738,13 +668,10 @@ const RONDAS = {
 
   // Escucha una sílaba y elige cuál es.
   async silabas(ctx) {
-    // la H no suena: "ha, he, hi" no se distinguen de las vocales solas
-    const conSilabas = (l) => l.silabas.length >= 2 && l.id !== "h";
     let pool = activas().filter(conSilabas);
     if (!pool.length) pool = LETRAS.filter(conSilabas);
     const l = elegirLetra(pool);
-    const t = azar(l.silabas);
-    const opciones = barajar([t, ...barajar(l.silabas.filter((s) => s !== t)).slice(0, 2)]);
+    const { t, opciones } = rondaSilabas(l);
     const may = perfil().modo === "may";
     let listo = false;
     ctx.area.append(h("div", { class: "opciones" }, opciones.map((s) =>
@@ -761,33 +688,13 @@ const RONDAS = {
 };
 
 // ---------------------------------------------------------------- arma la palabra
-// Audio de una sílaba: las vocales solas usan el nombre de la vocal ("o" de oso).
-const audioSilaba = (s) => { const k = slug(s); return "aeiou".includes(k) ? "n_" + k : "sil_" + k; };
-const SEGUIDAS_PARA_SUBIR = 5; // palabras armadas sin error para pasar a 3 sílabas
 let ultimaPalabra = null;
-
-function elegirPalabra(p) {
-  const nivel = p.armar.nivel;
-  // en nivel 3, la mitad de las veces sale una de 3 sílabas
-  const largo = nivel >= 3 && Math.random() < 0.5 ? 3 : 2;
-  const candidatas = PALABRAS.filter((w) => w.silabas.length === largo);
-  // solo palabras con letras que el niño tiene activas; si no alcanzan, las que menos letras nuevas tengan
-  const act = new Set(p.activas);
-  const nuevas = (w) => new Set([...slug(w.palabra)].filter((c) => !act.has(c))).size;
-  let pool = candidatas.filter((w) => nuevas(w) === 0);
-  if (pool.length < 4) pool = [...candidatas].sort((a, b) => nuevas(a) - nuevas(b)).slice(0, 6);
-  const w = azar(pool.filter((x) => x !== ultimaPalabra).length ? pool.filter((x) => x !== ultimaPalabra) : pool);
-  ultimaPalabra = w;
-  // sílabas de relleno: de otras palabras del mismo grupo, distintas a las de la palabra
-  const usadas = new Set(w.silabas.map(slug));
-  const otras = [...new Set([...pool, ...candidatas].flatMap((x) => x.silabas.map(slug)))].filter((s) => !usadas.has(s) && s.length > 1);
-  return { w, relleno: barajar(otras).slice(0, 2) };
-}
 
 RONDAS.armar = async function (ctx) {
   const p = perfil();
   p.armar ||= { nivel: 2, seguidas: 0 };
-  const { w, relleno } = elegirPalabra(p);
+  const { w, relleno } = elegirPalabra(p, PALABRAS, ultimaPalabra);
+  ultimaPalabra = w;
   const may = p.modo === "may";
   const txt = (s) => (may ? s.toUpperCase() : s);
   const color = (s) => (/^[aeiouáéíóú]/.test(s) ? "v" : "c");
@@ -810,8 +717,7 @@ RONDAS.armar = async function (ctx) {
       sig++;
       if (sig < w.silabas.length) return play(audioSilaba(s));
       listo = true;
-      p.armar.seguidas = errores ? 0 : p.armar.seguidas + 1;
-      if (p.armar.seguidas >= SEGUIDAS_PARA_SUBIR && p.armar.nivel < 3) p.armar.nivel = 3;
+      registrarPalabra(p.armar, errores);
       guardar();
       await play(audioSilaba(s));
       await sleep(250);
@@ -840,8 +746,7 @@ function vistaPapas(app) {
   const pintarChips = () => chips.replaceChildren(...LETRAS.map((l) => h("button", {
     class: p.activas.includes(l.id) ? "on" : "",
     onclick: () => {
-      p.activas = p.activas.includes(l.id) ? p.activas.filter((x) => x !== l.id) : [...p.activas, l.id];
-      p.activas.sort((a, b) => LETRAS.indexOf(POR_ID[a]) - LETRAS.indexOf(POR_ID[b]));
+      p.activas = alternarActiva(p.activas, l.id, LETRAS);
       guardar(); pintarChips();
     } }, spanLetra(l, "may"))));
   pintarChips();
@@ -856,11 +761,8 @@ function vistaPapas(app) {
     h("button", { class: (p.efectos !== false) === v ? "on" : "", onclick: () => { p.efectos = v; guardar(); pintarEfectos(); } }, t)));
   pintarEfectos();
   const stats = LETRAS.map((l) => {
-    const s = p.stats[l.id] || { ok: 0, mal: 0 };
-    const tot = s.ok + s.mal, pct = tot ? Math.round(100 * s.ok / tot) : null;
-    const cls = pct == null ? "" : pct >= 85 && s.ok >= 5 ? "bien" : pct >= 60 ? "regular" : "dificil";
-    return h("div", { class: cls }, spanLetra(l, "may"), spanLetra(l, "min"),
-      h("small", {}, pct == null ? "sin datos" : `${pct}% · ${s.ok}✓ ${s.mal}✗`));
+    const { clase, texto } = avanceLetra(p.stats[l.id]);
+    return h("div", { class: clase }, spanLetra(l, "may"), spanLetra(l, "min"), h("small", {}, texto));
   });
   app.append(barra({ centro: CAMBIOS.length ? botonVersion() : null }), h("div", { class: "papas" },
     h("section", {}, h("h2", {}, `Letras que practica ${p.nombre}`),
@@ -891,8 +793,6 @@ function vistaPapas(app) {
 // nunca a media actividad. Se busca versión nueva al abrir, al volver a la app y cada 30 min.
 const K_VISTA = "abc.versionVista";
 const versionApp = () => CAMBIOS[0]?.version || "";
-const numVersion = (v) => (v || "0").split(".").map(Number);
-const masNueva = (a, b) => { const [x, y] = [numVersion(a), numVersion(b)]; return x[0] - y[0] || (x[1] || 0) - (y[1] || 0); };
 const act = { reg: null, estado: "", pct: null, lista: false, recargando: false };
 const TEXTO_ACT = {
   buscando: () => "Buscando…",
@@ -905,9 +805,8 @@ function pintarAct() {
   const el = $("#act-estado");
   if (el) el.textContent = TEXTO_ACT[act.estado]?.() || "";
 }
-const pantallaSegura = () => ["", "menu", "papas"].includes(location.hash.replace(/^#\/?/, "").split("/")[0]);
 function aplicarSiSeguro() {
-  if (act.lista && !act.recargando && pantallaSegura()) { act.recargando = true; location.reload(); }
+  if (act.lista && !act.recargando && pantallaSegura(location.hash)) { act.recargando = true; location.reload(); }
 }
 async function buscarActualizacion() {
   if (!act.reg) return;
@@ -947,7 +846,7 @@ function iniciarActualizaciones() {
 // Al tocarlo se abre la hoja con la actualización manual y el registro de cambios.
 const visto = () => localStorage.getItem(K_VISTA);
 // la primera vez no se marca nada como nuevo; después, lo que salió desde la última vez que se abrió
-const esNueva = (c) => !!visto() && masNueva(c.version, visto()) > 0;
+const esNueva = (c) => esNuevaDesde(c, visto());
 function botonVersion() {
   return h("button", { class: "version-pill", onclick: abrirVersion },
     `Versión ${versionApp()}`, CAMBIOS.some(esNueva) && h("span", { class: "punto", "aria-label": "Hay novedades" }));
@@ -984,7 +883,7 @@ void (async function iniciar() {
   SONIDOS = await (await fetch("data/sonidos.json")).json().catch(() => ({}));
   PALABRAS = await (await fetch("data/palabras.json")).json().catch(() => []);
   // perfiles creados antes de que existieran letras nuevas
-  perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
+  perfiles.forEach((p) => migrarPerfil(p, POR_ID));
   await document.fonts.load("700 1em Andika").catch(() => {});
   CAMBIOS = await (await fetch("data/cambios.json")).json().catch(() => []);
   void render();

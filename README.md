@@ -234,9 +234,24 @@ público no puede llamarlas):
 - **python**: ruff 0.17.7 en `tools/` y la comprobación de `precache.py`: si se te olvidó correrlo, falla.
   El hash de los archivos de texto se calcula con fin de línea LF, como los publica Pages, para que dé lo
   mismo en Windows y en el CI.
+- **pruebas**:
+  - `npm run cobertura`: pruebas de `js/logica.js` con `node:test`, sin dependencias. Es la lógica
+    pura que `app.js` usa (avance, estrellas, sobres y álbum, elegir letras y palabras, validar la letra
+    pintada, versiones). También revisa que cada letra y palabra tenga sus audios, dibujo y trazos.
+    Falla con menos de 80 % de cobertura.
+  - `npm run humo`: abre la app en Chrome sin ventana (`playwright-core` con el Chrome instalado, que
+    los runners de GitHub ya traen). Crea un perfil y recorre el abecedario, una letra, los 8 juegos, el
+    álbum y la zona de papás. Después la recarga **sin internet** para comprobar el service worker. Falla
+    con cualquier error de JavaScript o archivo que falte (p. ej. si se te olvidó `precache.py`).
+  - Lógica nueva: va en `js/logica.js` con su prueba en `tests/logica.test.mjs`. La interfaz se queda en
+    `app.js`.
 - **seguridad**: Trivy (dependencias de npm, secretos, malas configuraciones).
 - **publicar**: GitHub Pages, solo desde `main` y solo si lo anterior pasa.
 - **SonarQube**: a mano desde el OMV (ver paso 6 de *Publicar*); el runner de casa no atiende repos públicos.
+  `sonar-publico` corre antes `npm run cobertura` en un contenedor de Node. Sonar exige cobertura solo a
+  `js/logica.js`: la interfaz la cubre la prueba de humo, que no mide cobertura.
+
+Pruebas en local (PowerShell o Bash): `npm ci`, luego `npm test` (o `npm run cobertura`) y `npm run humo`.
 
 ## Créditos y licencias
 

@@ -16,4 +16,9 @@ export default [
     files: ["**/*.mjs"],
     languageOptions: { sourceType: "module", globals: { ...globals.node } },
   },
+  {
+    // la prueba de humo manda funciones a correr dentro de la página
+    files: ["tests/humo.test.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ];
