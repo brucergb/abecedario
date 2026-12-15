@@ -19,7 +19,6 @@ import asyncio
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import unicodedata
 import wave
@@ -158,4 +157,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

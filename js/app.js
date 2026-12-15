@@ -178,7 +178,7 @@ let gen = 0; // cambia con cada pantalla: el código async viejo se detiene solo
 let alEntrar = null; // audio a reproducir cuando cargue la siguiente pantalla
 const ir = (ruta, decir = null) => {
   alEntrar = decir;
-  if (location.hash === "#/" + ruta) render(); else location.hash = "#/" + ruta;
+  if (location.hash === "#/" + ruta) void render(); else location.hash = "#/" + ruta;
 };
 window.addEventListener("hashchange", render);
 
@@ -220,7 +220,7 @@ async function render() {
   if (!perfil() && ruta !== "") return ir("");
   const vistas = { "": vistaPerfiles, menu: vistaMenu, abc: vistaAbc, letra: vistaLetra, juego: vistaJuego, album: vistaAlbum, papas: vistaPapas };
   (vistas[ruta] || vistaMenu)(app, arg, arg2);
-  if (alEntrar) { play(alEntrar); alEntrar = null; }
+  if (alEntrar) { void play(alEntrar); alEntrar = null; }
   aplicarSiSeguro();
 }
 
@@ -313,7 +313,7 @@ function vistaLetra(app, id) {
     l.silabas.length > 0 && h("div", { class: "silabas" },
       l.silabas.map((s) => h("button", { class: claseLetra(l), onclick: () => play("sil_" + slug(s)) }, s))),
     l.nota && h("p", { class: "nota" }, l.nota)));
-  play("n_" + l.id);
+  void play("n_" + l.id);
 }
 
 function vistaAlbum(app) {
@@ -409,7 +409,7 @@ async function abrirSobres() {
     const sobre = img("1F381", "sacude");
     const pop = h("div", { class: "popup" }, h("div", { class: "sobre" }, sobre, "¡Sobre sorpresa!", h("small", {}, "Tócalo para abrirlo")));
     document.body.append(pop);
-    play("sobre");
+    void play("sobre");
     await toque(pop);
     if (g !== gen) return;
     callar();
@@ -536,7 +536,7 @@ const RONDAS = {
     const col = (c) => barajar(letras).map((l) => {
       const b = botonLetra(l, c, () => {
         if (b.classList.contains("hecha")) return;
-        play("n_" + l.id);
+        void play("n_" + l.id);
         if (!sel || sel.c === c) {
           sel?.b.classList.remove("sel");
           sel = { b, l, c }; b.classList.add("sel");
@@ -588,10 +588,10 @@ const RONDAS = {
     const caja = h("div", { class: "trazo" });
     const guia = h("canvas"), pintura = h("canvas");
     caja.append(guia, pintura);
-    let completo = false, verComo = () => {};
+    let completo = false, verComo = async () => {};
     const borrar = () => { if (!completo) pintura.getContext("2d").clearRect(0, 0, pintura.width, pintura.height); };
     ctx.area.append(caja, h("div", { class: "herramientas" },
-      h("button", { class: "boton", onclick: () => verComo() }, img("1F440"), "Ver cómo"),
+      h("button", { class: "boton", onclick: () => void verComo() }, img("1F440"), "Ver cómo"),
       h("button", { class: "boton", onclick: borrar }, img("1F9FD"), "Borrar"),
       h("button", { class: "boton", onclick: () => play("n_" + l.id) }, img("1F50A"), l.nombre)));
 
@@ -620,7 +620,7 @@ const RONDAS = {
     const exacta = mascara(0), ancha = mascara(W * 0.09);
     // cada trazo de la guía debe estar pintado (no basta con cubrir casi toda la letra)
     const muestras = flechas ? [...flechas.querySelectorAll(".trazo-linea")].map((p) => {
-      const L = parseFloat(p.dataset.largo), n = Math.max(1, Math.round(L / (W * 0.04)));
+      const L = Number.parseFloat(p.dataset.largo), n = Math.max(1, Math.round(L / (W * 0.04)));
       return Array.from({ length: n + 1 }, (_, k) => p.getPointAtLength(L * k / n));
     }) : [];
     const trazosHechos = (d) => {
@@ -658,7 +658,7 @@ const RONDAS = {
       }
       const cobertura = cubierto / enLetra, salida = pintado ? fuera / pintado : 0;
       if (salida > 0.35 && pintado > enLetra * 0.15) {
-        if (Date.now() - avisoFuera > 5000) { avisoFuera = Date.now(); play("trazo_fuera"); }
+        if (Date.now() - avisoFuera > 5000) { avisoFuera = Date.now(); void play("trazo_fuera"); }
         return;
       }
       if (cobertura >= 0.6 && trazosHechos(d)) {
@@ -674,7 +674,7 @@ const RONDAS = {
     pintura.addEventListener("pointercancel", soltar);
     ctx.repetir(() => play("n_" + l.id));
     await play("n_" + l.id);
-    if (ctx.vivo()) verComo();
+    if (ctx.vivo()) void verComo();
   },
 
   // Memorama: parejas mayúscula-minúscula boca abajo.
@@ -689,7 +689,7 @@ const RONDAS = {
         if (bloqueo || b.classList.contains("vuelta") || b.classList.contains("hecha")) return;
         b.classList.add("vuelta");
         abiertas.push({ b, ...k });
-        play("n_" + k.l.id);
+        void play("n_" + k.l.id);
         if (abiertas.length < 2) return;
         const [x, y] = abiertas; abiertas = [];
         if (x.l === y.l) {
@@ -698,7 +698,7 @@ const RONDAS = {
           anotar(x.l, true);
           await sleep(500);
           if (!ctx.vivo()) return;
-          if (hechas === letras.length) ctx.acierto(grid, null); else bien();
+          if (hechas === letras.length) ctx.acierto(grid, null); else void bien();
         } else {
           bloqueo = true;
           await sleep(1100);
@@ -731,7 +731,7 @@ const RONDAS = {
         slots[paso].append(spanLetra(l, c));
         paso++;
         if (paso === seq.length) ctx.acierto(slots.at(-1), l);
-        else { anotar(l, true); play("n_" + l.id); }
+        else { anotar(l, true); void play("n_" + l.id); }
       }))));
     ctx.repetir(() => playSeq(seq.slice(0, paso + 1).map((l) => "n_" + l.id)));
   },
@@ -751,7 +751,7 @@ const RONDAS = {
       h("button", { class: "opcion sil", onclick: async (e) => {
         if (listo) return;
         const b = e.currentTarget;
-        if (s !== t) { play("sil_" + slug(s)); await sleep(700); return ctx.vivo() && ctx.error(b, l); }
+        if (s !== t) { void play("sil_" + slug(s)); await sleep(700); return ctx.vivo() && ctx.error(b, l); }
         listo = true;
         ctx.acierto(b, l);
       } }, h("span", { class: claseLetra(l) }, may ? s.toUpperCase() : s)))));
@@ -880,7 +880,7 @@ function vistaPapas(app) {
     h("section", {}, h("h2", {}, "Perfil"),
       h("div", { class: "acciones", style: "justify-content:flex-start" },
         h("button", { class: "boton", onclick: () => formPerfil(app, false, p) }, img(p.avatar), "Editar"),
-        h("button", { class: "boton", onclick: () => { if (confirm(`¿Borrar el avance y las estrellas de ${p.nombre}?`)) { Object.assign(p, { estrellas: 0, stickers: [], stats: {} }); guardar(); render(); } } }, img("1F504"), "Reiniciar avance"),
+        h("button", { class: "boton", onclick: () => { if (confirm(`¿Borrar el avance y las estrellas de ${p.nombre}?`)) { Object.assign(p, { estrellas: 0, stickers: [], stats: {} }); guardar(); void render(); } } }, img("1F504"), "Reiniciar avance"),
         h("button", { class: "boton peligro", onclick: () => { if (confirm(`¿Eliminar el perfil de ${p.nombre}?`)) { perfiles = perfiles.filter((x) => x !== p); guardar(); localStorage.removeItem(K_ACTUAL); ir(""); } } }, img("1F5D1"), "Eliminar"))),
     h("p", { class: "nota" }, "El avance se guarda solo en este dispositivo. Voz: Microsoft Dalia (es-MX) · Dibujos: OpenMoji (CC BY-SA 4.0) · Efectos: Freesound y Wikimedia Commons (CC0) · Letra: Andika (SIL OFL).")));
 }
@@ -977,7 +977,7 @@ function abrirVersion() {
 }
 
 // ---------------------------------------------------------------- arranque
-(async function iniciar() {
+void (async function iniciar() {
   LETRAS = await (await fetch("data/letras.json")).json();
   POR_ID = Object.fromEntries(LETRAS.map((l) => [l.id, l]));
   TRAZOS = await (await fetch("data/trazos.json")).json().catch(() => ({}));
@@ -987,6 +987,6 @@ function abrirVersion() {
   perfiles.forEach((p) => { p.activas = (p.activas || []).filter((id) => POR_ID[id]); p.modo ||= "ambas"; });
   await document.fonts.load("700 1em Andika").catch(() => {});
   CAMBIOS = await (await fetch("data/cambios.json")).json().catch(() => []);
-  render();
+  void render();
   iniciarActualizaciones();
 })();

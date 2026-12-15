@@ -28,7 +28,7 @@ export function dibujarGlifo(g2d, glifo, W, color, contorno = 0) {
 function aPx(d, caja) {
   let eje = 0;
   return d.replace(/-?\d*\.?\d+/g, (n) => {
-    const v = parseFloat(n);
+    const v = Number.parseFloat(n);
     const r = eje % 2 === 0 ? caja.x0 + v * caja.w : caja.y0 + v * caja.h;
     eje++;
     return r.toFixed(1);
@@ -81,7 +81,7 @@ export async function animarTrazos(svg, vivo = () => true) {
   const W = svg.viewBox.baseVal.width;
   for (const p of lineas) {
     if (!vivo()) return;
-    const L = parseFloat(p.dataset.largo);
+    const L = Number.parseFloat(p.dataset.largo);
     const tinta = p.cloneNode();
     tinta.removeAttribute("stroke-dasharray");
     tinta.setAttribute("stroke-width", W * 0.03);

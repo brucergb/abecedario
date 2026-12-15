@@ -10,7 +10,7 @@
 //   tanto, la página vieja puede tomar audios o imágenes de la versión nueva (son compatibles).
 //   Se intentó dejarla "esperando" y activarla con un mensaje, pero en Chrome a veces
 //   skipWaiting() se quedaba colgado y la versión nueva nunca entraba.
-const VERSION = "eebd75ebfb";
+const VERSION = "c36b45a555";
 const CACHE = "abecedario-" + VERSION;
 const MANIFIESTO = "__manifiesto";
 const PARALELO = 6;
@@ -50,7 +50,7 @@ self.addEventListener("install", (e) => {
           await nuevo.put(url, resp);
         }
         hechos++;
-        if (hechos % 20 === 0 || hechos === rutas.length) avisar({ tipo: "progreso", hechos, total: rutas.length });
+        if (hechos % 20 === 0 || hechos === rutas.length) void avisar({ tipo: "progreso", hechos, total: rutas.length });
       }
     };
     await Promise.all(Array.from({ length: PARALELO }, trabajador));
