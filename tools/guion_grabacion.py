@@ -13,7 +13,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "tools"))
-from generar_audios import VOZ_ANIMO, clips, slug  # noqa: E402
+from generar_audios import VOZ_ANIMO, clips, slug
 
 textos, _ = clips("eleven")
 letras = json.loads((RAIZ / "data/letras.json").read_text(encoding="utf-8"))
