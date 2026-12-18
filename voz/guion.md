@@ -13,7 +13,7 @@ Marcas: ⚠ = la voz sintética batalló con este clip (conviene grabarlo primer
 
 | Clave | Decir |
 |---|---|
-| `n_a` | a |
+| `n_a` | a ⚠ |
 | `p_a` | abeja |
 | `d_a` | A, de abeja. |
 | `d_a_2` | A, como en... abeja. |

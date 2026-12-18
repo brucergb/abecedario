@@ -99,7 +99,8 @@ ningún servicio para hablar.
     o una variante concreta (`"q_3": "Busca la letra... a."`, `"d_4": "GE, de gato."`);
   - **fonema IPA** cuando nada más funcionó (ñ, pa, ti, je, "sol"):
     `<phoneme alphabet="ipa" ph="ɲa">ña</phoneme>`. Solo funciona en v4 (en v2 sale audio vacío).
-  - recortes: "co" sale de "co... mer" (cortado en el primer silencio) y "o" de "O, como en... oso".
+  - recortes: "co" sale de "co... mer" (cortado en el primer silencio), y "a" y "o" de "A, como en... abeja" y
+    "O, como en... oso" (`d_a_2`, `d_o_2`, cortadas antes de la pausa de la coma).
 - **ElevenLabs no da el mismo audio dos veces**: los clips elegidos a oído se guardan tal cual en
   **`voz/aprobados/<clave>.mp3`** y el generador los copia en lugar de pedirlos otra vez. Los demás
   se escucharon y quedaron bien, así que **no regeneres con `--force`** sin volver a escuchar.

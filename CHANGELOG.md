@@ -2,6 +2,10 @@
 
 Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
 
+## 1.4 · 2026-12-18
+
+- La letra «a» suena más natural (es la misma «a» de «A, como en... abeja»).
+
 ## 1.3 · 2026-12-18
 
 - Voz nueva, más natural: una voz adulta para las letras, sílabas y palabras, y una voz de niña para las felicitaciones.

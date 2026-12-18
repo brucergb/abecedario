@@ -1,4 +1,7 @@
 [
+  {"version": "1.4", "fecha": "2026-12-18", "cambios": [
+    "La letra «a» suena más natural (es la misma «a» de «A, como en... abeja»)."
+  ]},
   {"version": "1.3", "fecha": "2026-12-18", "cambios": [
     "Voz nueva, más natural: una voz adulta para las letras, sílabas y palabras, y una voz de niña para las felicitaciones.",
     "Las preguntas hacen una pausa antes de la letra («¿Dónde está la... eme?») y cambian de forma para no sonar siempre igual.",
