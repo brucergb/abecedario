@@ -1,4 +1,9 @@
 [
+  {"version": "1.3", "fecha": "2026-12-18", "cambios": [
+    "Voz nueva, más natural: una voz adulta para las letras, sílabas y palabras, y una voz de niña para las felicitaciones.",
+    "Las preguntas hacen una pausa antes de la letra («¿Dónde está la... eme?») y cambian de forma para no sonar siempre igual.",
+    "Botón «Fonema» en la F, L, R, S y Z: el sonido de la letra sostenido («sssss»)."
+  ]},
   {"version": "1.2", "fecha": "2026-12-07", "cambios": [
     "Los stickers ya no aparecen a media actividad: cada 10 estrellas se gana un sobre sorpresa que se abre al terminar la actividad.",
     "72 stickers en 6 colecciones (animales, dinosaurios y fantasía, vehículos, espacio, comida, juegos y música). Las que ya tenía se conservan.",

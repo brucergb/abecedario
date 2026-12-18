@@ -63,7 +63,9 @@ data/sonidos.json             de dónde salió cada efecto de sonido (audio/fx_<
 data/palabras.json            palabras del juego "Arma la palabra" (sílabas e imagen)
 data/cambios.json             versiones y novedades (la primera es la versión actual)
 CHANGELOG.md                  se genera de data/cambios.json (no editar a mano)
-audio/*.mp3                   voz pregenerada (≈2.4 MB)
+audio/*.mp3                   voz pregenerada y efectos (≈10 MB)
+voz/aprobados/                clips de ElevenLabs elegidos a oído (se copian tal cual)
+voz/guion.md                  guion para grabar voces reales (se genera)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
 sw.js, precache.json          service worker (offline y actualizaciones) · manifest.webmanifest, icons/
 tools/                        scripts para regenerar audio, íconos y la lista offline
@@ -74,40 +76,61 @@ tools/                        scripts para regenerar audio, íconos y la lista o
 Los audios se generan **una vez** y quedan como MP3 en el repo, así que la app no depende de
 ningún servicio para hablar.
 
-- **Por defecto: Microsoft Dalia (es-MX)** vía [`edge-tts`](https://github.com/rany2/edge-tts). Solo
-  necesita internet al generar los audios. Se eligió comparando con Whisper
-  (large-v3): Piper (`es_MX-claude-high` y `es_MX-ald-medium`) se come la primera consonante de
-  las palabras sueltas ("pa"→"la", "perro"→"rero") y Kokoro no tiene acento mexicano.
-- Las sílabas se mandan al TTS con acento ("bá", "cú"); sin él, la voz a veces las deletrea
-  ("cu" → "ce u"). Excepciones en el campo `tts` de `data/letras.json` (van tal cual, sin
-  acentuar). Con algunas sílabas el acento hace que la voz las **deletree** ("bé" → "be, e"; "ñé"
-  → "eñe, e"); para esas se usa una **h al final** ("beh", "bih", "doh", "noh", "nuh", "puh",
-  "yeh", "ñeh"), que suena como una sola sílaba. "be" sin nada sonaba "bi" (como en inglés).
-  Cómo detectarlas: las deletreadas duran ~0.7 s y las normales ~0.5 s (`ffprobe` sobre
-  `audio/sil_*.mp3`); para saber si la vocal es e o i se mide el primer formante (F1 ≈ 450 Hz es
-  /e/, ≈ 300 Hz es /i/). El "sonido" de cada letra se arma uniendo las sílabas sueltas con pausas.
-  Otros arreglos elegidos de oído: Q se nombra "cú" ("cu" sonaba "si yu", como en inglés); "po"
-  → "poh"; "yo"/"yu" sin acento ("yó" se deletreaba "i, o"); "yi" → "yiy"; "we"/"wi" → "gwe"/"gwi"
-  ("güé" sonaba "gue" y "hué"/"uí" sonaba "ue"/"ui"). Para probar variantes conviene armar una
-  página con botones y escucharlas en el teléfono: Whisper no distingue bien sílabas sueltas.
-  Ojo: Dalia no siempre devuelve exactamente el mismo audio; si una quedó bien, no la regeneres
-  con `--force` sin volver a escucharla. La G tiene 7 sílabas (ga, gue, gui, go, gu, ge, gi): ge/gi suenan
-  igual que je/ji (es el mismo audio). La X no tiene sílabas a propósito (al inicio suena
-  distinto en cada palabra: xilófono, Xochimilco).
+- **Desde la 1.3: ElevenLabs** (modelo `eleven_v4`, plan Starter, que incluye licencia comercial para Play
+  Store), con **dos voces mexicanas** de su biblioteca:
+  - **Marlene** (adulta, melódica y clara): nombres, sílabas, fonemas, palabras e instrucciones.
+    Para enseñar sonidos conviene una voz adulta: las aniñadas articulan menos.
+  - **Kate** (tipo infantil, juguetona): frases de ánimo (`VOZ_ANIMO` en `tools/generar_audios.py`:
+    hola, "¡Muy bien!", "Casi…", estrella, sticker, sobre, colección, "¡Terminaste!").
+    No hay voces de niños mexicanos en la biblioteca.
+- **Pausa antes de la letra o la palabra**: con puntos suspensivos ("¿Dónde está la... eme?"). El
+  `<break time>` de SSML solo lo respeta `eleven_multilingual_v2`; v4 lo ignora.
+- **4 variantes** de "eme, de manzana" (`d_`), "¿Dónde está la… eme?" (`q_`) y "¿Con qué letra
+  empieza… manzana?" (`e_`): `q_m`, `q_m_2`, `q_m_3`, `q_m_4`. La app elige una al azar (y repite la
+  misma si el niño pide repetir). Los textos están en `clips()` de `generar_audios.py`.
+- **Fonema** (sonido sostenido, método fonético) solo en F, L, R, S y Z (campo `fonema` de
+  `data/letras.json`, clave `fon_<letra>`): en la pantalla de la letra aparece el botón "Fonema".
+  M, N, Ñ, J e Y sonaban a "saboreo"/gemido con la voz sintética; las oclusivas (p, t, c, b, d, g) no se
+  pueden sostener (para eso están las sílabas). La Z usa el mismo "sssss" de la S (en México suenan igual).
+- **Pronunciación elegida a oído** (en el teléfono, con páginas de botones lado a lado; Whisper no
+  distingue sílabas sueltas). Las sílabas van con acento ("pó", "cú": sin él sonaban en inglés). Ajustes
+  por letra en el campo **`tts_eleven`** de `data/letras.json` (el campo `tts` es para Dalia):
+  - texto distinto: `"nombre": "gé"`, `"hu": "u"`, `"wi": "güi"`, `"p": ...` (solo la palabra sola),
+    o una variante concreta (`"q_3": "Busca la letra... a."`, `"d_4": "GE, de gato."`);
+  - **fonema IPA** cuando nada más funcionó (ñ, pa, ti, je, "sol"):
+    `<phoneme alphabet="ipa" ph="ɲa">ña</phoneme>`. Solo funciona en v4 (en v2 sale audio vacío).
+  - recortes: "co" sale de "co... mer" (cortado en el primer silencio) y "o" de "O, como en... oso".
+- **ElevenLabs no da el mismo audio dos veces**: los clips elegidos a oído se guardan tal cual en
+  **`voz/aprobados/<clave>.mp3`** y el generador los copia en lugar de pedirlos otra vez. Los demás
+  se escucharon y quedaron bien, así que **no regeneres con `--force`** sin volver a escuchar.
+- Antes (1.0–1.2) la voz era Microsoft Dalia vía `edge-tts` (`--motor edge`). Para la tienda no
+  servía: edge-tts usa el servicio de lectura de Edge sin ser una API oficial. Sus trucos (una "h"
+  final: "beh", "poh"; "yiy"; "gwe") siguen en el campo `tts`. Piper (`--motor piper`, local) se
+  descartó porque se come la primera consonante de las palabras sueltas.
 - La app reproduce con **Web Audio** (cada MP3 se decodifica una vez y queda en memoria), no con
   `<audio>`: en el Infinix (MediaTek con DTS) el `<audio>` distorsionaba a ratos y daba un clic al
   repetir un sonido. Si el navegador no tiene Web Audio, usa `<audio>`.
-- Piper queda como alternativa 100% local: `--motor piper` (hay que bajar la voz; ver abajo).
+- La G tiene 7 sílabas (ga, gue, gui, go, gu, ge, gi). La X no tiene sílabas a propósito (al
+  inicio suena distinto en cada palabra: xilófono, Xochimilco).
+
+### Configurar ElevenLabs (una vez)
+
+1. En elevenlabs.io → **MCP y API → Claves de API → Crear clave**, con **Restringir clave**: "De texto
+   a voz" = Acceso, "Voces" = Leído, "Modelos" = Acceso, "Usuario" = Acceso (para ver créditos), y un
+   límite de créditos (se usó 30 000 por periodo). Dejar activa "Desactivación automática si se filtra".
+2. Guardarla en `.env` en la raíz del repo (está en `.gitignore`): `ELEVENLABS_API_KEY=sk_...`
+3. Todo el abecedario son ~9 300 caracteres (≈ 9 300 créditos de los 40 000 mensuales del plan Starter).
 
 ### Regenerar o cambiar audios (PowerShell, desde `C:\Repo\abecedario`)
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install edge-tts piper-tts playwright
-.\.venv\Scripts\python.exe tools\generar_audios.py            # genera solo los que faltan
-.\.venv\Scripts\python.exe tools\generar_audios.py --force    # regenera todos
-.\.venv\Scripts\python.exe tools\generar_audios.py --solo p_m d_m e_m   # solo algunos
-.\.venv\Scripts\python.exe tools\generar_audios.py --listar   # ver todas las claves y textos
+.\.venv\Scripts\python.exe tools\generar_audios.py --motor eleven            # genera solo los que faltan
+.\.venv\Scripts\python.exe tools\generar_audios.py --motor eleven --solo d_m q_m_2   # solo algunos
+.\.venv\Scripts\python.exe tools\generar_audios.py --motor eleven --salida muestras\prueba  # para escuchar antes
+.\.venv\Scripts\python.exe tools\generar_audios.py --motor eleven --listar   # ver todas las claves y textos
+.\.venv\Scripts\python.exe tools\guion_grabacion.py         # actualiza voz/guion.md
 .\.venv\Scripts\python.exe tools\precache.py                  # SIEMPRE al final (ver "Publicar")
 ```
 
@@ -117,18 +140,21 @@ sílabas y el código OpenMoji del dibujo, y baja el SVG a `img/`) y corre `gene
 "gama"; con `"tts": "¡Cama!"` se oye bien). Las sílabas usan los audios `sil_` que ya existen.
 
 Claves: `w_<palabra>` palabra del juego de armar · `n_<letra>` nombre · `s_<letra>` sonido · `p_` palabra · `d_` "eme de manzana" ·
-`q_` "¿Dónde está la…?" · `e_` "¿Con qué letra empieza…?" · `sil_<sílaba>` · frases por nombre.
+`q_` "¿Dónde está la…?" · `e_` "¿Con qué letra empieza…?" (estas tres con variantes `_2`, `_3`, `_4`) ·
+`fon_<letra>` fonema · `sil_<sílaba>` · frases por nombre.
 La Ñ usa el id `nn` (sílabas `sil_nya`, `sil_nye`, …).
 
 Para **cambiar una palabra** (p. ej. M de "mono" en lugar de "manzana"): edita `data/letras.json`
 (`palabra` e `img` con el código del emoji de [OpenMoji](https://openmoji.org/)), baja el SVG a
-`img/` y regenera `p_m d_m e_m`.
+`img/` y regenera `p_m` y las variantes de `d_m`, `q_m` y `e_m` (y escúchalas).
 
-### Grabar tu voz (o la de su mamá)
+### Grabar voces reales (la de su mamá, un locutor…)
 
-Copia un MP3 a `audio/grabaciones/<clave>.mp3` (p. ej. `audio/grabaciones/d_m.mp3` diciendo "eme de
-manzana") y corre `generar_audios.py`: las grabaciones tienen prioridad sobre el TTS. Ojo: si el
-repo es público, las grabaciones también lo serán.
+**`voz/guion.md`** tiene todo lo que hay que decir, clip por clip, con su clave y consejos para
+grabar (los que la voz sintética batalló van marcados con ⚠). Lo genera `tools/guion_grabacion.py`.
+Copia cada MP3 a `audio/grabaciones/<clave>.mp3` (p. ej. `audio/grabaciones/d_m.mp3` diciendo "Eme, de
+manzana") y corre `generar_audios.py`: las grabaciones tienen prioridad sobre el TTS y los
+aprobados, y se recortan y nivelan igual. Ojo: si el repo es público, las grabaciones también lo serán.
 
 Para Piper: `.\.venv\Scripts\python.exe -m piper.download_voices --download-dir tools\voces es_MX-claude-high`.
 
@@ -258,7 +284,8 @@ Pruebas en local (PowerShell o Bash): `npm ci`, luego `npm test` (o `npm run cob
 - Dibujos: [OpenMoji](https://openmoji.org/), CC BY-SA 4.0.
 - Fuente: [Andika](https://software.sil.org/andika/) de SIL, OFL 1.1: diseñada para quienes
   aprenden a leer (la "a" y la "g" de un solo trazo).
-- Voz: Microsoft Azure Neural TTS (Dalia, es-MX) generada con edge-tts.
+- Voz: [ElevenLabs](https://elevenlabs.io) (voces Marlene y Kate de su biblioteca), generada con el plan
+  Starter, que permite uso comercial.
 - Efectos de sonido: Freesound y Wikimedia Commons, CC0 (autores en `data/sonidos.json`).
 
 ## Pendientes
@@ -270,13 +297,14 @@ sonaba "bi", nombres sin grande/chica, Salir → abecedario, pincel más delgado
 trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
 juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
 (además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0); novedades en una hoja
-que se abre tocando la versión (1.1); sobres sorpresa al terminar y álbum de 72 stickers en colecciones (1.2).
+que se abre tocando la versión (1.1); sobres sorpresa al terminar y álbum de 72 stickers en colecciones (1.2); voz nueva con ElevenLabs
+(Marlene + Kate), pausa antes de la letra, 4 variantes de cada frase y fonemas de F, L, R, S y Z (1.3).
 
 
-- [ ] ⏫ Escuchar en el teléfono el resto de las sílabas (ya revisadas: po, Q, W, Y); grabar con voz propia las que aún suenen raro
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)
-- [ ] ⏫ Probar voces de ElevenLabs (muestras lado a lado con Dalia) antes de publicar en Play Store
-- [ ] 🔽 Grabar las palabras con la voz de papá/mamá
+- [ ] ⏫ Publicar en Play Store como app nativa (decidir Capacitor / TWA / Kotlin; cuenta de desarrollador, política de privacidad, 12 testers × 14 días)
+- [ ] 🔽 Fonemas de M, N, Ñ, J e Y con voz real (la sintética suena a saboreo/gemido); ver `voz/guion.md`
+- [ ] 🔽 Grabar las palabras con la voz de papá/mamá (guion en `voz/guion.md`)
 - [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)

@@ -5,3 +5,6 @@ muestras/
 _icono.html
 node_modules/
 lcov.info
+
+# secretos (API key de ElevenLabs)
+.env

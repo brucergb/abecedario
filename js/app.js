@@ -94,8 +94,13 @@ function play(clave) {
     }, () => fin(false));
   });
 }
+// Las frases d_, q_ y e_ tienen 4 variantes (q_m, q_m_2, q_m_3, q_m_4) para que no suene siempre igual.
+const variante = (clave) => clave + azar(["", "_2", "_3", "_4"]);
 // "be de ballena" + el sonido de la ballena (si hay y está activado en la zona de papás)
-const decirPalabra = (l) => SONIDOS[l.id] && perfil()?.efectos !== false ? playSeq(["d_" + l.id, "fx_" + l.id], 250) : play("d_" + l.id);
+const decirPalabra = (l) => {
+  const d = variante("d_" + l.id);
+  return SONIDOS[l.id] && perfil()?.efectos !== false ? playSeq([d, "fx_" + l.id], 250) : play(d);
+};
 async function playSeq(claves, pausa = 120) {
   for (const c of claves) { if (!(await play(c))) return false; await sleep(pausa); }
   return true;
@@ -272,6 +277,7 @@ function vistaLetra(app, id) {
     h("div", { class: "acciones" },
       h("button", { class: "accion", onclick: () => play("n_" + l.id) }, img("1F50A"), "Nombre"),
       h("button", { class: "accion", onclick: () => play("s_" + l.id) }, img("1F5E3"), "Sonido"),
+      l.fonema && h("button", { class: "accion", onclick: () => play("fon_" + l.id) }, img("1F444"), "Fonema"),
       h("button", { class: "accion", onclick: () => decirPalabra(l) }, img(l.img), "Palabra"),
       h("button", { class: "accion", onclick: () => ir("juego/trazar/" + l.id) }, img("270F"), "Pintar")),
     l.silabas.length > 0 && h("div", { class: "silabas" },
@@ -472,8 +478,9 @@ const RONDAS = {
         if (listo) return;
         if (l === t) { listo = true; ctx.acierto(e.currentTarget, t); } else ctx.error(e.currentTarget, t);
       }))));
-    ctx.repetir(() => play("q_" + t.id));
-    await play("q_" + t.id);
+    const q = variante("q_" + t.id); // la misma frase si pide repetir
+    ctx.repetir(() => play(q));
+    await play(q);
   },
 
   // Une cada mayúscula con su minúscula (tocar una y luego la otra).
@@ -511,9 +518,10 @@ const RONDAS = {
     const t = elegirLetra(pool.length ? pool : LETRAS.filter((l) => l.inicio !== false)), c = caso();
     const opciones = barajar([t, ...distractores(2, [t], activas().filter((l) => l.inicio !== false))]);
     const palabra = h("span", { class: "palabra" });
+    const e_ = variante("e_" + t.id);
     let listo = false;
     ctx.area.append(
-      h("button", { class: "tarjeta-dibujo", onclick: () => play("e_" + t.id) }, img(t.img), palabra),
+      h("button", { class: "tarjeta-dibujo", onclick: () => play(e_) }, img(t.img), palabra),
       h("div", { class: "opciones" }, opciones.map((l) => botonLetra(l, c, async (e) => {
         if (listo) return;
         if (l !== t) return ctx.error(e.currentTarget, t);
@@ -521,11 +529,11 @@ const RONDAS = {
         const b = e.currentTarget;
         palabra.replaceChildren(...[palabraMarcada(t)].flat());
         b.classList.add("ok");
-        await play("d_" + t.id);
+        await play(variante("d_" + t.id));
         if (ctx.vivo()) ctx.acierto(b, t);
       }))));
-    ctx.repetir(() => play("e_" + t.id));
-    await play("e_" + t.id);
+    ctx.repetir(() => play(e_));
+    await play(e_);
   },
 
   // Pinta encima de la letra con el dedo; se valida cuánto de la letra quedó cubierto.
