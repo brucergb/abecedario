@@ -511,21 +511,21 @@ Marcas: ⚠ = la voz sintética batalló con este clip (conviene grabarlo primer
 
 | Clave | Decir |
 |---|---|
-| `n_v` | ve |
+| `n_v` | uve |
 | `sil_va` | va |
 | `sil_ve` | ve |
 | `sil_vi` | vi |
 | `sil_vo` | vo |
 | `sil_vu` | vu ⚠ |
 | `p_v` | vaca |
-| `d_v` | Ve, de vaca. |
-| `d_v_2` | Ve, como en... vaca. |
-| `d_v_3` | La ve... de vaca. |
-| `d_v_4` | ¡Ve! De vaca. |
-| `q_v` | ¿Dónde está la... ve? |
-| `q_v_2` | ¿Puedes encontrar la... ve? |
-| `q_v_3` | Busca la... ve. |
-| `q_v_4` | Toca la... ve. |
+| `d_v` | Uve, de vaca. |
+| `d_v_2` | Uve, como en... vaca. |
+| `d_v_3` | La uve... de vaca. |
+| `d_v_4` | ¡Uve! De vaca. |
+| `q_v` | ¿Dónde está la... uve? |
+| `q_v_2` | ¿Puedes encontrar la... uve? |
+| `q_v_3` | Busca la... uve. |
+| `q_v_4` | Toca la... uve. |
 | `e_v` | ¿Con qué letra empieza... vaca? |
 | `e_v_2` | Vaca... ¿con qué letra empieza? |
 | `e_v_3` | Escucha: vaca. ¿Con qué letra empieza? |

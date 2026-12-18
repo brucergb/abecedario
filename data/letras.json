@@ -1,6 +1,6 @@
 [
   {"id": "a",  "may": "A", "min": "a", "nombre": "a",         "silabas": [],                               "palabra": "abeja",    "img": "1F41D", "nota": "Vocal.", "tts_eleven": {"q_3": "Busca la letra... a.", "q_4": "Toca la letra... a."}},
-  {"id": "b",  "may": "B", "min": "b", "nombre": "be",        "silabas": ["ba","be","bi","bo","bu"],       "palabra": "ballena",  "img": "1F433", "tts": {"nombre": "beh", "be": "beh", "bi": "bih"}, "nota": "Suena igual que la ve."},
+  {"id": "b",  "may": "B", "min": "b", "nombre": "be",        "silabas": ["ba","be","bi","bo","bu"],       "palabra": "ballena",  "img": "1F433", "tts": {"nombre": "beh", "be": "beh", "bi": "bih"}, "nota": "Suena igual que la uve."},
   {"id": "c",  "may": "C", "min": "c", "nombre": "ce",        "silabas": ["ca","ce","ci","co","cu"],       "palabra": "casa",     "img": "1F3E0", "tts": {"nombre": "cé"}, "nota": "Con a, o, u suena fuerte (casa); con e, i suena como S (cine)."},
   {"id": "d",  "may": "D", "min": "d", "nombre": "de",        "silabas": ["da","de","di","do","du"],       "palabra": "dado",     "img": "1F3B2", "tts": {"do": "doh"}, "tts_eleven": {"d_3": "La letra DE, de dado."}},
   {"id": "e",  "may": "E", "min": "e", "nombre": "e",         "silabas": [],                               "palabra": "elefante", "img": "1F418", "nota": "Vocal."},
@@ -21,7 +21,7 @@
   {"id": "s",  "may": "S", "min": "s", "nombre": "ese",       "silabas": ["sa","se","si","so","su"],       "palabra": "sol",      "img": "2600", "fonema": "sssss", "tts_eleven": {"p": "<phoneme alphabet=\"ipa\" ph=\"sol\">sol</phoneme>"}},
   {"id": "t",  "may": "T", "min": "t", "nombre": "te",        "silabas": ["ta","te","ti","to","tu"],       "palabra": "tortuga",  "img": "1F422", "tts_eleven": {"ti": "<phoneme alphabet=\"ipa\" ph=\"ti\">ti</phoneme>"}},
   {"id": "u",  "may": "U", "min": "u", "nombre": "u",         "silabas": [],                               "palabra": "uvas",     "img": "1F347", "nota": "Vocal.", "tts_eleven": {"d_4": "U, de uvas."}},
-  {"id": "v",  "may": "V", "min": "v", "nombre": "ve",        "silabas": ["va","ve","vi","vo","vu"],       "palabra": "vaca",     "img": "1F42E", "tts": {"nombre": "vé"}, "nota": "Suena igual que la be."},
+  {"id": "v",  "may": "V", "min": "v", "nombre": "uve",       "silabas": ["va","ve","vi","vo","vu"],       "palabra": "vaca",     "img": "1F42E", "tts": {"nombre": "uve"}, "nota": "Suena igual que la be."},
   {"id": "w",  "may": "W", "min": "w", "nombre": "doble u",   "silabas": ["wa","we","wi"],                 "palabra": "waffle",   "img": "1F9C7", "tts": {"palabra": "guafle", "wa": "guá", "we": "gwe", "wi": "gwi"}, "tts_eleven": {"palabra": "guafle", "wa": "guá", "we": "güé", "wi": "güi"}, "nota": "Suena como «gu»: waffle."},
   {"id": "x",  "may": "X", "min": "x", "nombre": "equis",     "silabas": [],                               "palabra": "taxi",     "img": "1F695", "inicio": false, "sonidoTexto": "La equis suena como en taxi.", "nota": "Suena como «ks»: taxi."},
   {"id": "y",  "may": "Y", "min": "y", "nombre": "i griega",  "silabas": ["ya","ye","yi","yo","yu"],       "palabra": "yoyo",     "img": "1FA80", "tts": {"ye": "yeh", "yi": "yiy", "yo": "yo", "yu": "yu"}},

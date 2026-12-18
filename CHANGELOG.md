@@ -2,6 +2,11 @@
 
 Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
 
+## 1.5 · 2026-12-18
+
+- La V ahora se llama «uve».
+- En el abecedario, al tocar el dibujo o «Palabra» siempre se oye la misma frase («Eme, de manzana»); las variantes quedan para los juegos.
+
 ## 1.4 · 2026-12-18
 
 - La letra «a» suena más natural (es la misma «a» de «A, como en... abeja»).

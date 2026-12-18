@@ -96,9 +96,11 @@ function play(clave) {
 }
 // Las frases d_, q_ y e_ tienen 4 variantes (q_m, q_m_2, q_m_3, q_m_4) para que no suene siempre igual.
 const variante = (clave) => clave + azar(["", "_2", "_3", "_4"]);
-// "be de ballena" + el sonido de la ballena (si hay y está activado en la zona de papás)
+// "be, de ballena" + el sonido de la ballena (si hay y está activado en la zona de papás).
+// En la pantalla de la letra es siempre la misma frase ("{letra}, de {palabra}"): para aprender
+// conviene que no cambie; las variantes son para los juegos.
 const decirPalabra = (l) => {
-  const d = variante("d_" + l.id);
+  const d = "d_" + l.id;
   return SONIDOS[l.id] && perfil()?.efectos !== false ? playSeq([d, "fx_" + l.id], 250) : play(d);
 };
 async function playSeq(claves, pausa = 120) {

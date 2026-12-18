@@ -7,10 +7,10 @@ instalar como app y, después de la primera visita, funciona **sin internet**.
 ## Qué tiene
 
 - **Abecedario**: las 27 letras (A–Z + Ñ) con mayúscula y minúscula. Cada letra tiene su **nombre**
-  en español de México ("be", "ve", "doble u", "i griega"), su **sonido** (sílabas
+  en español de México ("be", "uve", "doble u", "i griega"), su **sonido** (sílabas
   ma-me-mi-mo-mu) y una **palabra con dibujo** (eme de manzana). Las vocales van en rojo y las
-  consonantes en azul, como en la escuela. B y V se llaman solo "be" y "ve" (no "be grande" /
-  "ve chica") para que no se confundan con mayúscula y minúscula.
+  consonantes en azul, como en la escuela. La B se llama solo "be" (no "be grande") y la V
+  "uve" (desde la 1.5; antes "ve"), para que no se confundan con mayúscula y minúscula ni entre sí.
 - **Efectos de sonido**: al tocar el dibujo (o "Palabra") dice "be de ballena" y luego suena la
   ballena; la vaca muge, el dado rueda, el taxi pita… Se apagan en la zona de papás.
 - **8 juegos**, todos con instrucciones habladas (no hace falta saber leer):
@@ -88,6 +88,8 @@ ningún servicio para hablar.
 - **4 variantes** de "eme, de manzana" (`d_`), "¿Dónde está la… eme?" (`q_`) y "¿Con qué letra
   empieza… manzana?" (`e_`): `q_m`, `q_m_2`, `q_m_3`, `q_m_4`. La app elige una al azar (y repite la
   misma si el niño pide repetir). Los textos están en `clips()` de `generar_audios.py`.
+  En la pantalla de cada letra (dibujo y botón "Palabra") se usa siempre la primera (`d_m`, «Eme, de
+  manzana»): para aprender conviene que no cambie.
 - **Fonema** (sonido sostenido, método fonético) solo en F, L, R, S y Z (campo `fonema` de
   `data/letras.json`, clave `fon_<letra>`): en la pantalla de la letra aparece el botón "Fonema".
   M, N, Ñ, J e Y sonaban a "saboreo"/gemido con la voz sintética; las oclusivas (p, t, c, b, d, g) no se
