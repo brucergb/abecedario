@@ -337,6 +337,16 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
   En Play es la llave de subida (Google firma con la suya), así que si se pierde se puede reemplazar.
 - Si el repo cambia (paso a repo privado, decisión 3), vuelve a cargar los secretos en el repo nuevo.
 
+### Estado en Play Console
+
+App `dev.brucers.abecedario` creada el 2026-12-19 (gratis, es-419, categoría Educación, programa
+Diseñado para familias: menores de 5 y 6-8). Formularios de contenido completos (sin anuncios, sin
+datos recopilados, IARC para todas las edades). Prueba cerrada **Alpha** con la 1.6.0 (10600) en 17
+países de habla hispana (México, Centroamérica, Sudamérica sin Brasil y República Dominicana) y
+verificadores en la lista de correos "Probadores Abecedario" (los correos viven solo en Play Console,
+no en este repo público). Comentarios de testers: hola@brucers.dev. Sitio web de la ficha:
+https://brucers.dev (una página propia de la app queda para más adelante).
+
 ### Ficha de Play
 
 Textos, respuestas de los formularios y lista de gráficos: [`docs/play/ficha.md`](docs/play/ficha.md).
@@ -411,7 +421,9 @@ cabe en teléfonos angostos, gráficos y textos de la ficha de Play (1.6).
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)
 - [ ] 🔼 Confirmar en el Infinix que la app queda en vertical al girarlo, y en una tableta que sí gira
-- [ ] ⏫ Play Store, fase 2: publicar la política de privacidad (push de brucers.dev), primer AAB firmado por CI, crear la app en Play Console y llenar la ficha (`docs/play/ficha.md`), prueba cerrada con 12 testers × 14 días
+- [ ] ⏫ Play Store, fase 2: esperar la aprobación de la prueba cerrada (enviada el 2026-12-19), mandar el enlace de participación a los testers y cumplir 12 inscritos × 14 días; luego pedir acceso a producción
+- [ ] 🔼 Agregar a la lista "Probadores Abecedario" los correos que faltan (Janis y los que lleguen)
+- [ ] 🔽 Pedir "Aprobado por profesores" (Contenido de la app → Público objetivo) después de la fase 3
 - [ ] ⏫ Trámite fiscal en paralelo: régimen adicional en el SAT, cuenta de comerciante en Play, pasar la cuenta a comerciante
 - [ ] 🔼 Play Store, fase 3: desbloqueo único con Play Billing (letras y juego gratis, compra en la zona de papás) antes de producción
 - [ ] 🔼 Separar la web como demo (letras gratis + enlace a Play) y pasar la app completa a un repositorio privado
