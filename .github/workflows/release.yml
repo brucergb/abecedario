@@ -1,0 +1,24 @@
+# Release firmado de la app de Android con la plantilla de brucergb/ci-plantillas.
+#   git tag v1.5.0 && git push origin v1.5.0     (la etiqueta = versión de data/cambios.json + ".0")
+# Sin GitHub Release: la app es de pago y el repo todavía es público. El AAB queda 3 días como artefacto
+# del workflow (gh run download) para subirlo a Play; cuando exista PLAY_SERVICE_ACCOUNT_JSON se sube solo.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: brucergb/ci-plantillas/.github/workflows/android-release.yml@v1
+    with:
+      app-name: abecedario
+      project-dir: android
+      prepare: npm ci && python3 tools/empaquetar_android.py && npx cap sync android
+      github-release: false
+      play-package: dev.brucers.abecedario
+      play-track: alpha
+    secrets: inherit

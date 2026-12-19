@@ -8,3 +8,4 @@ lcov.info
 
 # secretos (API key de ElevenLabs)
 .env
+www/

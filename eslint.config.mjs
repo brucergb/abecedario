@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules/", "muestras/", ".venv/", "tools/voces/"] },
+  { ignores: ["node_modules/", "muestras/", ".venv/", "tools/voces/", "www/", "android/"] },
   js.configs.recommended,
   {
     files: ["js/**/*.js"],

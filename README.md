@@ -69,6 +69,9 @@ voz/guion.md                  guion para grabar voces reales (se genera)
 img/*.svg                     dibujos OpenMoji · fonts/  Andika
 sw.js, precache.json          service worker (offline y actualizaciones) · manifest.webmanifest, icons/
 tools/                        scripts para regenerar audio, íconos y la lista offline
+capacitor.config.json, android/  app de Android (Capacitor); www/ es la copia que se empaqueta (no va en git)
+assets/                       fuentes de los íconos de Android (las genera tools/iconos.py)
+docs/play/                    ficha de Play: textos, gráficos y los scripts que los generan
 ```
 
 ## Voz
@@ -253,6 +256,103 @@ pantalla de perfiles.
 
 En la PC, Edge/Chrome muestran un ícono de "Instalar app" en la barra de direcciones.
 
+## App de Android (Play Store)
+
+La app se va a **vender** en Google Play (cuenta personal «Brucers»). Decisiones del 2026-12-18:
+
+1. **Capacitor**: empaqueta la misma PWA en un APK/AAB con todos los archivos adentro (funciona sin
+   internet). No hay código aparte: `js/`, `css/`, `audio/`… son los mismos de la web.
+2. **Gratis con desbloqueo único** (compra dentro de la app, detrás de la zona de papás): unas letras y
+   un juego gratis para probar, y un pago único desbloquea todo. Sin anuncios ni suscripción.
+3. **La web queda como demo** (las letras gratis y un enlace a Play); la app completa vivirá en un
+   repositorio privado.
+4. Países: **México y Latinoamérica**.
+5. Orden: primero el APK y la prueba cerrada (12 testers × 14 días); en paralelo el trámite fiscal; el
+   cobro se integra antes de producción.
+
+Diferencias dentro de Android (`NATIVA` en `js/app.js`):
+- no se registra el service worker y la hoja de la versión no tiene "Buscar actualización" (las
+  versiones llegan por Play);
+- el botón **atrás** de Android (plugin `@capacitor/app`) hace lo mismo que la flecha/casita de la barra;
+  en el menú o con un aviso abierto no hace nada, para que el niño no se salga por accidente (sin el
+  plugin, Android cerraba la app al primer "atrás");
+- íconos oscuros en la barra de estado aunque el teléfono esté en modo oscuro
+  (`"SystemBars": {"style": "LIGHT"}` en `capacitor.config.json`);
+- **vertical fija en teléfonos** y libre en tabletas (lado corto ≥ 600 dp), en `MainActivity.java`: los
+  juegos están pensados en vertical y en un teléfono girado los botones quedan apretados; en tableta
+  horizontal hay espacio de sobra. La web no cambia (`manifest.webmanifest` sigue en `any`);
+- **sin permiso de internet** (`tools:node="remove"` en `AndroidManifest.xml`): todo viene en el APK, y así
+  la política de privacidad y la ficha de seguridad de datos pueden decir que la app no puede enviar nada.
+  Los enlaces de "Acerca de" (privacidad, créditos) se abren en el navegador, que es otra app.
+
+**Probar por dentro desde la PC:** el APK de depuración deja conectarse a su WebView. Con la app abierta:
+`adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof dev.brucers.abecedario)`
+y luego `chromium.connectOverCDP("http://localhost:9333")` de Playwright (o `chrome://inspect` en
+Chrome). Las capturas por CDP se cuelgan: usar `adb exec-out screencap -p > captura.png`.
+
+### Requisitos (una vez)
+
+- Android Studio (trae el JDK en `C:\Program Files\Android\Android Studio\jbr`) y el SDK en
+  `%LOCALAPPDATA%\Android\Sdk`.
+- `android/local.properties` (no va en git) con la ruta del SDK:
+  `sdk.dir=C\:\\Users\\LEGION\\AppData\\Local\\Android\\Sdk`.
+- `npm install` (Capacitor 9 está en las devDependencies).
+
+### Construir e instalar el APK de prueba (Bash, desde `C:\Repo\abecedario`)
+
+```bash
+.venv/Scripts/python.exe tools/precache.py          # lista de archivos (la misma del service worker)
+.venv/Scripts/python.exe tools/empaquetar_android.py # copia esa lista a www/ (no va en git)
+npx cap sync android                                 # copia www/ al proyecto de Android
+export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+(cd android && ./gradlew assembleDebug)
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+- Id de la app: `dev.brucers.abecedario` (no se puede cambiar después de publicar).
+- Versión: en local sale de la primera entrada de `data/cambios.json` ("1.6" → `versionName` 1.6.0,
+  `versionCode` 10600); en CI, de la etiqueta. La release local se firma con la llave de depuración
+  (solo para probarla: `./gradlew assembleRelease` y `adb install -r app/build/outputs/apk/release/app-release.apk`).
+  R8 está activo en la release: **probarla en el teléfono** antes de subirla.
+- Íconos: `tools/iconos.py` genera también `assets/` (ícono adaptativo: "Aa" sin fondo + fondo morado);
+  luego `npx @capacitor/assets generate --android --iconBackgroundColor '#6c4ce0' --splashBackgroundColor '#f6f1ff'`
+  crea todas las densidades en `android/app/src/main/res/`.
+- Guía general de Play Console (cuenta, formularios, capturas): `C:\Repo\ci-plantillas\docs\google-play.md`.
+
+### Release firmada (CI)
+
+1. Agrega la versión a `data/cambios.json`, corre `tools/precache.py`, haz commit y push.
+2. `git tag v1.6.0 && git push origin v1.6.0` (la etiqueta = versión de `cambios.json` + ".0").
+3. `.github/workflows/release.yml` (plantilla `android-release` de ci-plantillas) arma `www/`, sincroniza
+   Capacitor, compila y firma el APK y el AAB. **No crea GitHub Release** (la app es de pago y el repo
+   es público): los deja 3 días como artefacto. Descárgalos con
+   `gh run download $(gh run list -w Release -L 1 --json databaseId -q '.[0].databaseId')`.
+4. La **primera** versión se sube a mano en Play Console; las siguientes se suben solas a la prueba
+   cerrada (`alpha`) cuando exista el secreto `PLAY_SERVICE_ACCOUNT_JSON`.
+
+- **Llave de subida** (*upload key*, RSA 4096, vence en 2056): solo en el OMV
+  (`/root/firmas/abecedario-upload.p12` + `abecedario.env`, 600, en el respaldo nocturno) y en los
+  secretos del repo (`omv/firma-android.sh abecedario` de ci-plantillas). Huella SHA-256:
+  `9D:A6:41:51:A7:7E:50:0C:12:1A:03:55:F8:3D:A0:39:D8:A8:5E:19:8D:57:11:2B:48:01:9F:F8:97:A5:A8:76`.
+  En Play es la llave de subida (Google firma con la suya), así que si se pierde se puede reemplazar.
+- Si el repo cambia (paso a repo privado, decisión 3), vuelve a cargar los secretos en el repo nuevo.
+
+### Ficha de Play
+
+Textos, respuestas de los formularios y lista de gráficos: [`docs/play/ficha.md`](docs/play/ficha.md).
+Política de privacidad: https://brucers.dev/abecedario/privacidad/ (repo `brucers.dev`,
+`public/abecedario/privacidad/`). En la app, la zona de papás tiene "Acerca de" con el enlace y los
+créditos (OpenMoji, CC BY-SA, pide atribución).
+
+### Antes de cobrar (requisitos fiscales y de Play)
+
+- Cambiar la cuenta de Play a **comerciante** (desde el 2027-03-01 Play muestra teléfono y dirección:
+  decidir si se usa oficina virtual o domicilio fiscal).
+- Agregar en el SAT un régimen adicional (RESICO u otro; confirmarlo con un contador).
+- Abrir la cuenta de comerciante de Play (RFC y CLABE); comisión del 15 %.
+- App para niños → **política de Familias**: sin anuncios ni analíticas no certificadas, política de
+  privacidad publicada, compras detrás de un control para adultos.
+
 ## CI/CD
 
 Copia de las plantillas de [ci-plantillas](https://github.com/brucergb/ci-plantillas) (privado; un repo
@@ -301,13 +401,20 @@ trazo, aviso del engrane); efectos de sonido de las 27 palabras (nivelados);
 juego "Arma la palabra"; audio con Web Audio (distorsión en Infinix); Q, po, yi, yo, yu, we, wi; G con ge/gi
 (además de gue/gui, como la C con ce/ci); actualizaciones automáticas, versión y novedades (1.0); novedades en una hoja
 que se abre tocando la versión (1.1); sobres sorpresa al terminar y álbum de 72 stickers en colecciones (1.2); voz nueva con ElevenLabs
-(Marlene + Kate), pausa antes de la letra, 4 variantes de cada frase y fonemas de F, L, R, S y Z (1.3).
+(Marlene + Kate), pausa antes de la letra, 4 variantes de cada frase y fonemas de F, L, R, S y Z (1.3); la «a» recortada (1.4);
+la V como «uve» y frase fija en la pantalla de cada letra (1.5); proyecto de Android con Capacitor (botón atrás,
+vertical en teléfonos, sin permiso de internet; audios, ícono y rotación revisados en el Infinix), llave de firma y release por CI, "Acerca de" con créditos y privacidad, barra que
+cabe en teléfonos angostos, gráficos y textos de la ficha de Play (1.6).
 
 
 - [ ] 🔼 Probar con Said y ajustar tamaños, velocidad de la voz y palabras que no conozca
 - [ ] 🔼 Revisar con Said/maestra que el orden de trazo coincida con el que enseñan en su escuela (ajustar `data/trazos.json`)
 - [ ] 🔽 Pinta la letra: validar también el orden y la dirección (hoy valida que pase por cada trazo, en cualquier orden)
-- [ ] ⏫ Publicar en Play Store como app nativa (decidir Capacitor / TWA / Kotlin; cuenta de desarrollador, política de privacidad, 12 testers × 14 días)
+- [ ] 🔼 Confirmar en el Infinix que la app queda en vertical al girarlo, y en una tableta que sí gira
+- [ ] ⏫ Play Store, fase 2: publicar la política de privacidad (push de brucers.dev), primer AAB firmado por CI, crear la app en Play Console y llenar la ficha (`docs/play/ficha.md`), prueba cerrada con 12 testers × 14 días
+- [ ] ⏫ Trámite fiscal en paralelo: régimen adicional en el SAT, cuenta de comerciante en Play, pasar la cuenta a comerciante
+- [ ] 🔼 Play Store, fase 3: desbloqueo único con Play Billing (letras y juego gratis, compra en la zona de papás) antes de producción
+- [ ] 🔼 Separar la web como demo (letras gratis + enlace a Play) y pasar la app completa a un repositorio privado
 - [ ] 🔽 Fonemas de M, N, Ñ, J e Y con voz real (la sintética suena a saboreo/gemido); ver `voz/guion.md`
 - [ ] 🔽 Grabar las palabras con la voz de papá/mamá (guion en `voz/guion.md`)
 - [ ] ⏬ Letra cursiva (la que enseñan en algunas primarias de México)

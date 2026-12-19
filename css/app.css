@@ -251,3 +251,19 @@ img.sacude { animation: menear 1.2s infinite; }
 .novedades .etiqueta { background: var(--morado); color: #fff; font-size: .8rem; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
 .hoja details summary { cursor: pointer; color: var(--morado); margin-top: 8px; }
 .version-app { font-size: .85rem; margin-top: 18px; opacity: .7; }
+.papas .acerca ul { margin: 6px 0; padding-left: 20px; color: var(--suave); font-weight: 400; }
+.papas .acerca a { color: var(--morado); }
+
+/* Teléfonos angostos (360–420 px, muchos Android económicos): la barra no cabía (3 botones de 64 px +
+   nombre + contador ≈ 430 px) y se cortaba el contador. Botones más chicos, el nombre se recorta con
+   "…" y en los juegos las estrellitas de avance bajan a su propio renglón. */
+@media (max-width: 420px) {
+  .barra { gap: 6px; flex-wrap: wrap; }
+  .ico { width: 52px; height: 52px; padding: 6px; }
+  .contador { font-size: 1.3rem; padding: 4px 12px 4px 6px; }
+  .contador img { width: 32px; height: 32px; }
+  .contador .sobre-mini { width: 28px; height: 28px; }
+  .nombre-perfil { font-size: 1.2rem; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra .esp:has(> .progreso) { order: 9; flex: 1 0 100%; }
+  .progreso span { width: 24px; height: 24px; }
+}

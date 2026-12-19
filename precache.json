@@ -1,6 +1,6 @@
 {
-"version": "8415ff8a69",
-"app": "1.5",
+"version": "1376e8df03",
+"app": "1.6",
 "archivos": {
 "./": "a5af757915d0",
 "audio/bien1.mp3": "bf50bde8ecab",
@@ -602,8 +602,8 @@
 "audio/w_vaca.mp3": "c92e5e0c2334",
 "audio/w_vela.mp3": "0d321cd7e75f",
 "audio/w_zapato.mp3": "daac2a7b562f",
-"css/app.css": "00a066486109",
-"data/cambios.json": "e7aeb04c6b50",
+"css/app.css": "eab11bbe0daa",
+"data/cambios.json": "a82200ed4316",
 "data/frases.json": "f5b46ab9dbbe",
 "data/letras.json": "e4faae96c03b",
 "data/palabras.json": "06a5ec3e5319",
@@ -770,7 +770,7 @@
 "img/2B05.svg": "64b8422ea3ef",
 "img/2B50.svg": "0927c3818e30",
 "index.html": "a5af757915d0",
-"js/app.js": "7dfcb7100621",
+"js/app.js": "61de6719d4c8",
 "js/logica.js": "b0dda9178cd4",
 "js/trazos.js": "cc641507dd19",
 "manifest.webmanifest": "3a9bd1ab8d89"

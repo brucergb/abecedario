@@ -1,4 +1,8 @@
 [
+  {"version": "1.6", "fecha": "2026-12-19", "cambios": [
+    "En teléfonos angostos ya se ve completo el contador de estrellas, y en los juegos las estrellitas de avance van en su propio renglón.",
+    "La zona de papás tiene una sección «Acerca de» con los créditos y la política de privacidad."
+  ]},
   {"version": "1.5", "fecha": "2026-12-18", "cambios": [
     "La V ahora se llama «uve».",
     "En el abecedario, al tocar el dibujo o «Palabra» siempre se oye la misma frase («Eme, de manzana»); las variantes quedan para los juegos."

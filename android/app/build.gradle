@@ -1,0 +1,75 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// Versión: en CI sale de la etiqueta vX.Y.Z (-PversionName / -PversionCode = X·10000+Y·100+Z, plantilla
+// android-release de ci-plantillas). En local, de la primera entrada de data/cambios.json ("1.5" → 1.5.0).
+def versionLocal = new groovy.json.JsonSlurper().parse(rootProject.file('../data/cambios.json'))[0].version
+def partesLocal = (versionLocal.tokenize('.') + ['0', '0']).take(3).collect { it as int }
+def versionNombre = project.findProperty('versionName') ?: partesLocal.join('.')
+def versionCodigo = (project.findProperty('versionCode') ?: (partesLocal[0] * 10000 + partesLocal[1] * 100 + partesLocal[2])) as int
+// Firma: la upload key vive en el OMV (/root/firmas/abecedario-upload.p12) y en los secretos del repo;
+// CI la pasa por variables de entorno. Sin ellas (en la PC) la release se firma con la llave de
+// depuración, solo para probarla en el teléfono.
+def keystorePath = System.getenv('SIGNING_KEYSTORE_PATH')
+
+android {
+    namespace = "dev.brucers.abecedario"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "dev.brucers.abecedario"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode versionCodigo
+        versionName versionNombre
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS')
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

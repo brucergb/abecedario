@@ -794,7 +794,23 @@ function vistaPapas(app) {
         h("button", { class: "boton", onclick: () => formPerfil(app, false, p) }, img(p.avatar), "Editar"),
         h("button", { class: "boton", onclick: () => { if (confirm(`¿Borrar el avance y las estrellas de ${p.nombre}?`)) { Object.assign(p, { estrellas: 0, stickers: [], stats: {} }); guardar(); void render(); } } }, img("1F504"), "Reiniciar avance"),
         h("button", { class: "boton peligro", onclick: () => { if (confirm(`¿Eliminar el perfil de ${p.nombre}?`)) { perfiles = perfiles.filter((x) => x !== p); guardar(); localStorage.removeItem(K_ACTUAL); ir(""); } } }, img("1F5D1"), "Eliminar"))),
-    h("p", { class: "nota" }, "El avance se guarda solo en este dispositivo. Voz: Microsoft Dalia (es-MX) · Dibujos: OpenMoji (CC BY-SA 4.0) · Efectos: Freesound y Wikimedia Commons (CC0) · Letra: Andika (SIL OFL).")));
+    acercaDe()));
+}
+
+// Privacidad y créditos (OpenMoji, CC BY-SA, pide atribución dentro de la app). Los enlaces se abren
+// en el navegador; en la app de Android, Capacitor los manda fuera porque no son de la app.
+const POLITICA = "https://brucers.dev/abecedario/privacidad/";
+function acercaDe() {
+  const a = (url, texto) => h("a", { href: url, target: "_blank", rel: "noopener" }, texto);
+  return h("section", { class: "acerca" }, h("h2", {}, "Acerca de"),
+    h("p", {}, "El avance se guarda solo en este dispositivo. La app no tiene cuentas, anuncios ni rastreo, y no envía datos a ningún lado. ",
+      a(POLITICA, "Política de privacidad"), "."),
+    h("ul", {},
+      h("li", {}, "Voz: ", a("https://elevenlabs.io", "ElevenLabs"), " (voces Marlene y Kate)."),
+      h("li", {}, "Dibujos: ", a("https://openmoji.org", "OpenMoji"), ", licencia ", a("https://creativecommons.org/licenses/by-sa/4.0/deed.es", "CC BY-SA 4.0"), "."),
+      h("li", {}, "Letra: Andika de SIL International, ", a("https://openfontlicense.org", "SIL Open Font License"), "."),
+      h("li", {}, "Efectos de sonido: Freesound y Wikimedia Commons, dominio público (CC0).")),
+    h("p", {}, "Hecho por ", a("https://brucers.dev", "brucers.dev"), " · ", a("mailto:hola@brucers.dev", "hola@brucers.dev")));
 }
 
 // ---------------------------------------------------------------- actualizaciones
@@ -803,6 +819,18 @@ function vistaPapas(app) {
 // nunca a media actividad. Se busca versión nueva al abrir, al volver a la app y cada 30 min.
 const K_VISTA = "abc.versionVista";
 const versionApp = () => CAMBIOS[0]?.version || "";
+// Dentro de la app de Android (Capacitor) los archivos vienen en el APK y las versiones llegan por
+// Play: no hay service worker ni botón de actualizar.
+const NATIVA = !!globalThis.Capacitor?.isNativePlatform?.();
+// Botón "atrás" de Android: hace lo mismo que la flecha o la casita de la barra de arriba. En el menú y
+// con un aviso abierto no hace nada, para que el niño no se salga de la app por accidente; la hoja de
+// la versión se cierra. Sin este listener Android cerraría la app al primer "atrás".
+if (NATIVA) globalThis.Capacitor.Plugins.App?.addListener("backButton", () => {
+  const hoja = document.querySelector(".hoja");
+  if (hoja) return hoja.remove();
+  if (document.querySelector(".popup")) return;
+  document.querySelector('.barra [aria-label="Volver"]')?.click();
+});
 const act = { reg: null, estado: "", pct: null, lista: false, recargando: false };
 const TEXTO_ACT = {
   buscando: () => "Buscando…",
@@ -828,7 +856,7 @@ async function buscarActualizacion() {
   pintarAct();
 }
 function iniciarActualizaciones() {
-  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  if (NATIVA || !("serviceWorker" in navigator) || location.protocol === "file:") return;
   const sw = navigator.serviceWorker;
   // La primera vez que un service worker toma el control (instalación inicial) no hace falta recargar;
   // las versiones siguientes sí se aplican, aunque la app siga abierta desde la instalación.
@@ -875,7 +903,7 @@ function abrirVersion() {
     h("div", { class: "hoja-caja" },
       h("div", { class: "hoja-cab" }, h("h2", {}, `Versión ${versionApp()}`),
         h("button", { class: "ico", "aria-label": "Cerrar", onclick: cerrar }, img("274C"))),
-      h("div", { class: "acciones", style: "justify-content:flex-start;align-items:center" },
+      !NATIVA && h("div", { class: "acciones", style: "justify-content:flex-start;align-items:center" },
         h("button", { class: "boton", onclick: buscarActualizacion }, img("1F504"), "Buscar actualización"),
         h("span", { id: "act-estado", class: "estado" }, TEXTO_ACT[act.estado]?.() || "")),
       h("h3", {}, "Novedades"),

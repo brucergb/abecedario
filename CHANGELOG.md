@@ -2,6 +2,11 @@
 
 Se genera solo desde `data/cambios.json` con `tools/precache.py` (no editar a mano).
 
+## 1.6 · 2026-12-19
+
+- En teléfonos angostos ya se ve completo el contador de estrellas, y en los juegos las estrellitas de avance van en su propio renglón.
+- La zona de papás tiene una sección «Acerca de» con los créditos y la política de privacidad.
+
 ## 1.5 · 2026-12-18
 
 - La V ahora se llama «uve».

@@ -10,7 +10,7 @@
 //   tanto, la página vieja puede tomar audios o imágenes de la versión nueva (son compatibles).
 //   Se intentó dejarla "esperando" y activarla con un mensaje, pero en Chrome a veces
 //   skipWaiting() se quedaba colgado y la versión nueva nunca entraba.
-const VERSION = "8415ff8a69";
+const VERSION = "1376e8df03";
 const CACHE = "abecedario-" + VERSION;
 const MANIFIESTO = "__manifiesto";
 const PARALELO = 6;

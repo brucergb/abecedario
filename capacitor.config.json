@@ -1,0 +1,13 @@
+{
+  "appId": "dev.brucers.abecedario",
+  "appName": "Abecedario",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f6f1ff"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT"
+    }
+  }
+}
