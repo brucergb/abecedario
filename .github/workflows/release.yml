@@ -1,7 +1,16 @@
-# Release firmado de la app de Android con la plantilla de brucergb/ci-plantillas.
-#   git tag v1.5.0 && git push origin v1.5.0     (la etiqueta = versión de data/cambios.json + ".0")
-# Sin GitHub Release: la app es de pago y el repo todavía es público. El AAB queda 3 días como artefacto
-# del workflow (gh run download) para subirlo a Play; cuando exista PLAY_SERVICE_ACCOUNT_JSON se sube solo.
+# Release firmado de la app de Android: git tag v1.6.0 && git push origin v1.6.0
+# (la etiqueta = versión de data/cambios.json + ".0"; versionCode = X·10000 + Y·100 + Z).
+#
+# Copia de la plantilla android-release de brucergb/ci-plantillas: esa plantilla vive en un repo
+# PRIVADO y GitHub no deja que un repo público la llame. Cuando la app pase al repo privado
+# (decisión 3 del README), reemplazar todo esto por:
+#   jobs: { release: { uses: brucergb/ci-plantillas/.github/workflows/android-release.yml@v1, with: {
+#     app-name: abecedario, project-dir: android, prepare: "npm ci && python3 tools/empaquetar_android.py
+#     && npx cap sync android", github-release: false, play-package: dev.brucers.abecedario,
+#     play-track: alpha }, secrets: inherit } }
+#
+# Sin GitHub Release: la app es de pago y el repo es público. El APK/AAB queda 3 días como artefacto
+# (gh run download). Con el secreto PLAY_SERVICE_ACCOUNT_JSON se sube solo a la prueba cerrada (alpha).
 name: Release
 
 on:
@@ -9,16 +18,89 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
-    uses: brucergb/ci-plantillas/.github/workflows/android-release.yml@v1
-    with:
-      app-name: abecedario
-      project-dir: android
-      prepare: npm ci && python3 tools/empaquetar_android.py && npx cap sync android
-      github-release: false
-      play-package: dev.brucers.abecedario
-      play-track: alpha
-    secrets: inherit
+    name: Release firmado
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Versión desde la etiqueta
+        id: v
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::La etiqueta debe ser vX.Y.Z (es '$tag')"; exit 1
+          fi
+          name="${tag#v}"
+          code=$(( BASH_REMATCH[1]*10000 + BASH_REMATCH[2]*100 + BASH_REMATCH[3] ))
+          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "versionName=$name versionCode=$code"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - name: Preparar la web (www/) y sincronizar Capacitor
+        run: npm ci && python3 tools/empaquetar_android.py && npx cap sync android
+      - name: Llave de firma
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/firma.p12"
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
+      - name: Pruebas, APKs y AAB firmados
+        working-directory: android
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -PversionName=${{ steps.v.outputs.name }} -PversionCode=${{ steps.v.outputs.code }} \
+            :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
+      - name: Verificar firma y preparar archivos
+        id: dist
+        working-directory: android
+        run: |
+          set -euo pipefail
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          dist="$GITHUB_WORKSPACE/dist"; mkdir -p "$dist"
+          for apk in app/build/outputs/apk/release/*.apk; do
+            "$apksigner" verify --print-certs "$apk" | grep -m1 "SHA-256" || { echo "::error::$apk no está firmado"; exit 1; }
+            abi=$(basename "$apk" .apk | sed -E 's/^app-?//; s/-?release$//; s/-?unsigned$//')
+            cp "$apk" "$dist/abecedario-${{ steps.v.outputs.name }}${abi:+-$abi}.apk"
+          done
+          cp app/build/outputs/bundle/release/*.aab "$dist/abecedario-${{ steps.v.outputs.name }}.aab"
+          (cd "$dist" && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          # El mapping de R8 solo existe si la release usa minify.
+          m="app/build/outputs/mapping/release/mapping.txt"
+          [ -f "$m" ] && echo "mapping=android/$m" >> "$GITHUB_OUTPUT" || true
+          rm -f "$RUNNER_TEMP/firma.p12"
+      - name: Artefacto (sin GitHub Release)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: abecedario-${{ steps.v.outputs.name }}
+          path: dist/
+          retention-days: 3
+      - name: ¿Subir a Google Play?
+        id: play
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "dev.brucers.abecedario" ] && [ -n "$SA" ]; then echo "subir=true" >> "$GITHUB_OUTPUT"
+          else echo "Sin play-package o sin PLAY_SERVICE_ACCOUNT_JSON: no se sube a Play."; fi
+      - name: Google Play (alpha)
+        if: steps.play.outputs.subir == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.brucers.abecedario
+          releaseFiles: dist/*.aab
+          mappingFile: ${{ steps.dist.outputs.mapping }}
+          track: alpha
+          status: completed

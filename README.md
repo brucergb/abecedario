@@ -323,7 +323,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 1. Agrega la versión a `data/cambios.json`, corre `tools/precache.py`, haz commit y push.
 2. `git tag v1.6.0 && git push origin v1.6.0` (la etiqueta = versión de `cambios.json` + ".0").
-3. `.github/workflows/release.yml` (plantilla `android-release` de ci-plantillas) arma `www/`, sincroniza
+3. `.github/workflows/release.yml` (copia de la plantilla `android-release` de ci-plantillas: la plantilla es privada y un repo público no puede llamarla) arma `www/`, sincroniza
    Capacitor, compila y firma el APK y el AAB. **No crea GitHub Release** (la app es de pago y el repo
    es público): los deja 3 días como artefacto. Descárgalos con
    `gh run download $(gh run list -w Release -L 1 --json databaseId -q '.[0].databaseId')`.
